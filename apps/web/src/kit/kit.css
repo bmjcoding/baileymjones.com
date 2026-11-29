@@ -1,0 +1,223 @@
+/* ONE LIGHT: the director's proposal layer, on top of Basalt's tokens. Prototype only; nothing here is shipped.
+   Every value that is not a --basalt-* token is a proposed token, named --d-* and gathered in this first block so the
+   proposal can be read in one place. Light comes from above and a little to the left, on everything.
+
+   The idea: Basalt is dark ground under one light. The rim already says so (8% on top, 6% on the sides) and the dune says so.
+   This layer says it everywhere else: display type at a real scale, marks that carry light, and one ground per property. */
+
+:root {
+  /* Display scale. Basalt stops at 56px; a first screen needs a size that can hold a 1440 window. */
+  --d-display-1: clamp(3.25rem, 1.2rem + 7.4vw, 8rem);      /* 52 → 128 */
+  --d-display-2: clamp(2.75rem, 1.5rem + 4.6vw, 5.5rem);    /* 44 → 88 */
+  --d-display-3: clamp(2.25rem, 1.6rem + 2.4vw, 4rem);      /* 36 → 64 */
+  --d-track-1: -0.055em;
+  --d-track-2: -0.045em;
+  --d-track-3: -0.04em;
+  --d-figure: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);          /* a chart's number: 40 → 56 */
+  --d-figure-lg: clamp(3.5rem, 2.4rem + 4vw, 6rem);         /* a stat that is the section: 56 → 96 */
+
+  /* Lit marks: the light a solid mark carries, brightest where it is highest. */
+  --d-lit-top: light-dark(oklch(0.24 0 0), oklch(0.97 0 0));
+  --d-lit-mid: light-dark(oklch(0.38 0 0), oklch(0.74 0 0));
+  --d-lit-base: light-dark(oklch(0.60 0 0), oklch(0.46 0 0));
+  --d-lit-cap: light-dark(oklch(0.16 0 0), oklch(1 0 0));
+  --d-ink-2: light-dark(oklch(0.52 0 0), oklch(0.66 0 0));  /* the second series: one step of ink down */
+  --d-ink-3: light-dark(oklch(0.70 0 0), oklch(0.44 0 0));  /* the third */
+  --d-falloff: light-dark(oklch(0.2 0 0 / 0.14), oklch(1 0 0 / 0.16));  /* the light under a line */
+  --d-ghost: light-dark(oklch(0 0 0 / 0.045), oklch(1 0 0 / 0.045));    /* an empty slot's fill */
+  --d-ghost-line: light-dark(oklch(0 0 0 / 0.42), oklch(1 0 0 / 0.36)); /* and its dashed edge (3:1) */
+  --d-guide: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.09));       /* a reference hairline */
+  --d-track: light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.09));      /* a meter's or ring's empty track */
+  --d-dim: 0.36;                                                         /* marks that are not the picked one */
+
+  /* Lit panels: an object on the page, lit from above. Not a level; a material. */
+  --d-slab-top: light-dark(oklch(1 0 0), oklch(0.21 0 0));
+  --d-slab-base: light-dark(oklch(0.985 0 0), oklch(0.145 0 0));
+  --d-slab-rim-top: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.16));
+  --d-slab-rim: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.07));
+  --d-slab-shadow: 0 1px 0 oklch(1 0 0 / 0.05) inset, 0 32px 64px -32px oklch(0 0 0 / 0.9);
+  --d-grain: 0.07; --d-grain-blend: screen; --d-night: block;
+  --d-radius-slab: 1.25rem;                                 /* 20: an object's corner, above the card's 12 */
+
+  /* Motion: one entrance per object, longer than a control's. */
+  --d-rise: 720ms;
+  --d-draw: 1100ms;
+  --d-stagger: 22ms;
+  --d-ease: cubic-bezier(0.16, 1, 0.3, 1);                  /* Basalt's ease-out */
+}
+/* The values light-dark() cannot carry (it only takes colours): by day there is no night sky, and the grain darkens. */
+[data-theme="light"] { --d-slab-shadow: 0 1px 2px oklch(0 0 0 / 0.04), 0 24px 48px -24px oklch(0 0 0 / 0.18); --d-grain: 0.05; --d-grain-blend: multiply; --d-night: none; }
+
+/* ---------- Display type ---------- */
+.d-display-1, .d-display-2, .d-display-3 { margin: 0; color: var(--basalt-text-primary); font-family: var(--basalt-font-family-sans); font-weight: 600; text-wrap: balance; }
+.d-display-1 { font-size: var(--d-display-1); line-height: 0.94; letter-spacing: var(--d-track-1); }
+.d-display-2 { font-size: var(--d-display-2); line-height: 0.98; letter-spacing: var(--d-track-2); }
+.d-display-3 { font-size: var(--d-display-3); line-height: 1.04; letter-spacing: var(--d-track-3); }
+.d-lead { margin: 0; max-width: 36rem; color: var(--basalt-text-secondary); font: 400 clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem) / 1.45 var(--basalt-font-family-sans); letter-spacing: -0.012em; text-wrap: pretty; }
+.d-label { margin: 0; color: var(--basalt-text-tertiary); font: 500 var(--basalt-text-sm-size) / var(--basalt-text-sm-line-height) var(--basalt-font-family-sans); }
+.d-mono { font-family: var(--basalt-font-family-mono); font-feature-settings: "tnum"; letter-spacing: 0; }
+.d-dim { color: var(--basalt-text-secondary); }
+
+/* ---------- Layout: the row and a section's rhythm ---------- */
+.d-row { box-sizing: border-box; max-width: var(--basalt-size-page-width); margin-inline: auto; padding-inline: var(--basalt-size-gutter); }
+.d-section { padding-block: clamp(4.5rem, 3rem + 7vw, 10rem); }
+.d-section + .d-section { padding-top: 0; }
+.d-section-head { display: grid; gap: var(--basalt-space-5); margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+.d-rule { height: 1px; border: 0; margin: 0; background: var(--basalt-border-divider); }
+.d-cols { display: grid; gap: clamp(1.5rem, 1rem + 2vw, 3rem); }
+@media (width >= 900px) { .d-cols[data-cols="2"] { grid-template-columns: 1fr 1fr; } .d-cols[data-cols="3"] { grid-template-columns: repeat(3, 1fr); } .d-cols[data-cols="5-7"] { grid-template-columns: 5fr 7fr; } .d-cols[data-cols="7-5"] { grid-template-columns: 7fr 5fr; } }
+
+/* ---------- The slab: a lit object ---------- */
+.d-slab {
+  position: relative; box-sizing: border-box; border-radius: var(--d-radius-slab);
+  background: linear-gradient(180deg, var(--d-slab-top), var(--d-slab-base));
+  border: 1px solid var(--d-slab-rim); border-top-color: var(--d-slab-rim-top);
+  box-shadow: var(--d-slab-shadow);
+}
+.d-slab-pad { padding: clamp(1.25rem, 1rem + 1.2vw, 2rem); }
+
+/* ---------- Grain: the ground's texture, on art only ---------- */
+.d-grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--d-grain); mix-blend-mode: var(--d-grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.1 -0.1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (forced-colors: active), print { .d-grain::after { display: none; } }
+
+/* ---------- The night sky: stars that breathe ---------- */
+.d-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: var(--d-night); }
+.d-sky svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.d-sky .tw { animation: d-twinkle var(--t, 5s) ease-in-out var(--o, 0s) infinite; }
+@keyframes d-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+@media (prefers-reduced-motion: reduce) { .d-sky .tw { animation: none; } }
+[data-loops="off"] .d-sky .tw { animation: none; }
+
+/* ---------- Lit figures (charts) ---------- */
+.lit { margin: 0; display: grid; gap: 0; min-width: 0; color: var(--basalt-text-primary); font-family: var(--basalt-font-family-sans); }
+.lit-head { display: flex; align-items: center; gap: var(--basalt-space-3); min-height: var(--basalt-size-control-sm); }
+.lit-title { margin: 0; flex: 1; min-width: 0; color: var(--basalt-text-secondary); font: 500 var(--basalt-text-base-size) / var(--basalt-text-base-line-height) var(--basalt-font-family-sans); }
+.lit-toggle {
+  appearance: none; border: 0; background: none; padding: 0 var(--basalt-space-2); height: var(--basalt-size-control-sm); border-radius: var(--basalt-radius-sm);
+  color: var(--basalt-text-tertiary); font: 500 var(--basalt-text-xs-size) / 1 var(--basalt-font-family-sans); cursor: pointer;
+  transition: color var(--basalt-duration-fast) var(--basalt-ease-out), background-color var(--basalt-duration-fast) var(--basalt-ease-out);
+}
+.lit-toggle:hover { color: var(--basalt-text-primary); background: var(--basalt-state-hover); }
+.lit-toggle:focus-visible { outline: 2px solid var(--basalt-border-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .lit-toggle { min-height: 44px; min-width: 44px; } }
+
+.lit-readout { display: flex; align-items: baseline; gap: var(--basalt-space-2); margin-top: var(--basalt-space-2); min-width: 0; }
+.lit-figure { font: 600 var(--d-figure) / 1 var(--basalt-font-family-sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lit-figure[data-empty] { color: var(--basalt-text-tertiary); }
+.lit-unit { color: var(--basalt-text-secondary); font: 500 var(--basalt-text-md-size) / 1 var(--basalt-font-family-sans); }
+.lit-context { margin: var(--basalt-space-2) 0 0; min-height: 1.25rem; color: var(--basalt-text-secondary); font: 400 var(--basalt-text-sm-size) / 1.25rem var(--basalt-font-family-sans); font-variant-numeric: tabular-nums; }
+.lit-context b { color: var(--basalt-text-primary); font-weight: 500; }
+
+.lit-plot { position: relative; margin-top: var(--basalt-space-5); min-width: 0; touch-action: pan-y; outline: none; border-radius: var(--basalt-radius-md); -webkit-tap-highlight-color: transparent; }
+.lit-plot:focus-visible { outline: 2px solid var(--basalt-border-focus); outline-offset: 6px; }
+.lit-plot svg { display: block; width: 100%; overflow: visible; }
+.lit-plot text { font: 400 12px / 1 var(--basalt-font-family-sans); fill: var(--basalt-text-tertiary); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.lit-plot text[data-on] { fill: var(--basalt-text-primary); }
+.lit-plot text.plan { fill: var(--basalt-text-secondary); }
+
+.lit-guide { stroke: var(--d-guide); stroke-width: 1; shape-rendering: crispEdges; }
+.lit-base { stroke: var(--basalt-border-hairline); stroke-width: 1; shape-rendering: crispEdges; }
+.lit-plan { stroke: var(--basalt-text-secondary); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; fill: none; }
+.lit-cut { stroke: var(--_surface, var(--basalt-surface-page)); stroke-width: 3; }
+.lit-cursor { stroke: var(--basalt-text-secondary); stroke-width: 1; shape-rendering: crispEdges; opacity: 0; transition: opacity var(--basalt-duration-fast) var(--basalt-ease-out); }
+[data-scrub] .lit-cursor { opacity: 0.55; }
+
+.lit-bar { transition: opacity var(--basalt-duration-base) var(--basalt-ease-out); transform-box: fill-box; transform-origin: 50% 100%; }
+.lit-cap { fill: var(--d-lit-cap); opacity: 0.9; }
+[data-scrub] .lit-bar:not([data-on]) { opacity: var(--d-dim); }
+.lit-ghost { fill: var(--d-ghost); stroke: var(--d-ghost-line); stroke-width: 1; stroke-dasharray: 2 4; stroke-linecap: round; }
+[data-scrub] .lit-ghost[data-on] { stroke-dasharray: none; stroke: var(--basalt-text-secondary); }
+
+.lit-line { fill: none; stroke: var(--d-lit-top); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lit-line[data-series="2"] { stroke: var(--d-ink-2); stroke-width: 1.5; }
+.lit-bridge { fill: none; stroke: var(--basalt-text-tertiary); stroke-width: 1.5; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+.lit-dot { fill: var(--basalt-text-tertiary); opacity: 0.6; }
+.lit-head-dot { fill: var(--d-lit-cap); stroke: var(--_surface, var(--basalt-surface-page)); stroke-width: 3; }
+.lit-halo { fill: var(--d-lit-top); opacity: 0.16; }
+.lit-band { fill: var(--d-ghost); }
+
+.lit-caption { margin: var(--basalt-space-5) 0 0; max-width: 40rem; color: var(--basalt-text-tertiary); font: 400 var(--basalt-text-sm-size) / 1.5 var(--basalt-font-family-sans); text-wrap: pretty; }
+.lit-table { margin-top: var(--basalt-space-5); }
+.lit-table table { width: 100%; }
+.lit-table td:not(:first-child), .lit-table th:not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* The entrance: once, when the figure is first seen. Marks rise from the ground; a line is drawn; under reduced motion, nothing moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .lit[data-armed] .lit-bar { transform: scaleY(0); }
+  .lit[data-armed] .lit-ghost, .lit[data-armed] .lit-fade { opacity: 0; }
+  .lit[data-in] .lit-bar { transform: none; transition: transform var(--d-rise) var(--d-ease) calc(var(--i) * var(--d-stagger)), opacity var(--basalt-duration-base) var(--basalt-ease-out); }
+  .lit[data-in] .lit-ghost, .lit[data-in] .lit-fade { opacity: 1; transition: opacity 500ms var(--basalt-ease-out) calc(var(--i, 12) * var(--d-stagger)); }
+  .lit[data-armed] .lit-draw { stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); }
+  .lit[data-in] .lit-draw { stroke-dashoffset: 0; transition: stroke-dashoffset var(--d-draw) var(--d-ease); }
+  .lit[data-armed] .lit-ring-arc { stroke-dashoffset: var(--circ); }
+  .lit[data-in] .lit-ring-arc { stroke-dashoffset: var(--off); transition: stroke-dashoffset var(--d-draw) var(--d-ease); }
+  .lit-meter[data-armed] .lit-meter-fill { transform: scaleX(0); }
+  .lit-meter[data-in] .lit-meter-fill { transform: none; transition: transform var(--d-draw) var(--d-ease); }
+}
+
+/* The ring: a target met by going round. */
+.lit-ring { display: grid; justify-items: center; gap: var(--basalt-space-4); text-align: center; }
+.lit-ring-box { position: relative; width: min(100%, var(--size, 11rem)); aspect-ratio: 1; }
+.lit-ring-box svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.lit-ring-track { fill: none; stroke: var(--d-track); }
+.lit-ring-arc { fill: none; stroke-linecap: round; }
+.lit-ring-mid { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--basalt-space-1); }
+.lit-ring-mid .lit-figure { font-size: clamp(1.25rem, 1rem + 0.7vw, 1.75rem); letter-spacing: -0.03em; }
+.lit-ring-mid small { color: var(--basalt-text-secondary); font: 400 var(--basalt-text-xs-size) / 1.2 var(--basalt-font-family-sans); }
+.lit-ring-label { margin: 0; color: var(--basalt-text-secondary); font: 500 var(--basalt-text-sm-size) / 1.3 var(--basalt-font-family-sans); }
+.lit-ring-label b { display: block; color: var(--basalt-text-primary); font-weight: 500; }
+
+/* The meter: a filled track, lit towards its head, with the target as a notch. */
+.lit-meter { display: grid; gap: var(--basalt-space-3); min-width: 0; }
+.lit-meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--basalt-space-4); }
+.lit-meter-label { color: var(--basalt-text-secondary); font: 500 var(--basalt-text-base-size) / 1.3 var(--basalt-font-family-sans); }
+.lit-meter-value { font: 600 var(--basalt-text-xl-size) / 1 var(--basalt-font-family-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lit-meter-value small { color: var(--basalt-text-secondary); font: 400 var(--basalt-text-sm-size) / 1 var(--basalt-font-family-sans); letter-spacing: 0; }
+.lit-meter-track { position: relative; height: 0.625rem; border-radius: 999px; background: var(--d-track); }
+.lit-meter-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--value) * 1%); max-width: 100%; border-radius: inherit; transform-origin: 0 50%; background: linear-gradient(90deg, var(--d-lit-base), var(--d-lit-top) 85%); box-shadow: 0 1px 0 light-dark(transparent, oklch(1 0 0 / 0.35)) inset; }
+.lit-meter-target { position: absolute; top: -0.25rem; bottom: -0.25rem; left: calc(var(--target) * 1%); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--basalt-text-secondary); box-shadow: 0 0 0 2px var(--_surface, var(--basalt-surface-page)); }
+.lit-meter-foot { display: flex; justify-content: space-between; gap: var(--basalt-space-4); color: var(--basalt-text-tertiary); font: 400 var(--basalt-text-xs-size) / 1.3 var(--basalt-font-family-sans); font-variant-numeric: tabular-nums; }
+.lit-meter-foot b { color: var(--basalt-text-primary); font-weight: 500; }
+
+/* The split: parts of a whole, told apart by a step of ink and a name. */
+.lit-split-bar { display: flex; gap: 3px; height: 0.875rem; margin-top: var(--basalt-space-5); }
+.lit-split-bar span { flex: var(--share) 0 0; min-width: 0.5rem; border-radius: 3px; }
+.lit-split-bar span:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
+.lit-split-bar span:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+.lit-split-bar [data-ink="1"], .lit-key[data-ink="1"]::before { background: linear-gradient(180deg, var(--d-lit-top), var(--d-lit-mid)); }
+.lit-split-bar [data-ink="2"], .lit-key[data-ink="2"]::before { background: var(--d-ink-2); }
+.lit-split-bar [data-ink="3"], .lit-key[data-ink="3"]::before { background: light-dark(oklch(0.74 0 0), oklch(0.44 0 0)); }
+.lit-split-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--basalt-space-4); margin: var(--basalt-space-5) 0 0; padding: 0; list-style: none; }
+.lit-key { display: grid; gap: var(--basalt-space-1); color: var(--basalt-text-secondary); font: 400 var(--basalt-text-sm-size) / 1.3 var(--basalt-font-family-sans); }
+.lit-key::before { content: ""; width: 0.75rem; height: 0.75rem; border-radius: 3px; margin-bottom: var(--basalt-space-1); }
+.lit-key b { color: var(--basalt-text-primary); font: 600 var(--basalt-text-xl-size) / 1.1 var(--basalt-font-family-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* The month: 28 days of evidence, each a small lit stone; an empty day is an empty seat. */
+.lit-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 16rem; margin-top: var(--basalt-space-5); }
+.lit-month i { aspect-ratio: 1; border-radius: 5px; background: linear-gradient(180deg, var(--d-lit-top), var(--d-lit-mid)); }
+.lit-month i[data-v="part"] { background: var(--d-ink-2); opacity: 0.75; }
+.lit-month i[data-v="none"] { background: var(--d-ghost); outline: 1px dashed var(--d-ghost-line); outline-offset: -1px; }
+.lit-month-keys { display: flex; flex-wrap: wrap; gap: var(--basalt-space-4); margin-top: var(--basalt-space-4); color: var(--basalt-text-secondary); font: 400 var(--basalt-text-xs-size) / 1.3 var(--basalt-font-family-sans); }
+.lit-month-keys span { display: inline-flex; align-items: center; gap: var(--basalt-space-1-5); }
+.lit-month-keys i { width: 0.625rem; height: 0.625rem; border-radius: 3px; background: linear-gradient(180deg, var(--d-lit-top), var(--d-lit-mid)); }
+.lit-month-keys i[data-v="part"] { background: var(--d-ink-2); opacity: 0.75; }
+.lit-month-keys i[data-v="none"] { background: var(--d-ghost); outline: 1px dashed var(--d-ghost-line); outline-offset: -1px; }
+
+/* A figure that is the section: one number at display size, its words beside it, an optional trace under it. */
+.d-stat { display: grid; gap: var(--basalt-space-3); min-width: 0; }
+.d-stat-figure { font: 600 var(--d-figure-lg) / 0.95 var(--basalt-font-family-sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-stat-figure small { margin-inline-start: 0.12em; color: var(--basalt-text-secondary); font-size: 0.36em; font-weight: 500; letter-spacing: -0.01em; }
+.d-stat-label { margin: 0; color: var(--basalt-text-secondary); font: 400 var(--basalt-text-md-size) / 1.4 var(--basalt-font-family-sans); max-width: 18rem; text-wrap: pretty; }
+.d-stat-source { margin: 0; color: var(--basalt-text-tertiary); font: 400 var(--basalt-text-xs-size) / 1.3 var(--basalt-font-family-mono); }
+.lit-spark { display: block; width: 100%; height: 3rem; overflow: visible; }
+
+@media (forced-colors: active) {
+  .lit-bar rect, .lit-line, .lit-ring-arc { fill: CanvasText; stroke: CanvasText; }
+  .lit-line { fill: none; }
+  .lit-ghost { stroke: GrayText; fill: none; }
+  .lit-meter-fill, .lit-split-bar span, .lit-month i { background: CanvasText; forced-color-adjust: none; }
+  .d-slab { background: Canvas; box-shadow: none; }
+}

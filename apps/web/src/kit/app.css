@@ -1,0 +1,9 @@
+/* What every director's app loads, in order: Basalt's tokens and components, Geist, then the kit (unlayered, so it wins over @layer basalt). */
+@import "@srasyndicate/basalt/styles.css";
+@import "@srasyndicate/basalt/fonts.css";
+@import "./kit.css";
+
+/* The page itself, as Basalt's HTML pages set it. */
+html { background: var(--basalt-surface-page); color: var(--basalt-text-primary); scrollbar-gutter: stable; }
+body { margin: 0; font-family: var(--basalt-font-family-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
