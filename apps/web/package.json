@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
-    "@srasyndicate/basalt": "file:vendor/srasyndicate-basalt-0.1.0.tgz",
-    "@srasyndicate/basalt-tokens": "file:vendor/srasyndicate-basalt-tokens-0.1.0.tgz",
+    "@srasyndicate/basalt": "file:vendor/srasyndicate-basalt-0.1.0-7279d6ac.tgz",
+    "@srasyndicate/basalt-tokens": "file:vendor/srasyndicate-basalt-tokens-0.1.0-7279d6ac.tgz",
     "react": "19.1.10",
     "react-dom": "19.1.10"
   },

@@ -1,5 +1,7 @@
-basalt 0.1.0 035b152e
+basalt 0.1.0 7279d6ac
 version 0.1.0
-commit 035b152e1ccb01ab6d1c5724d9b0a9863bcdefde
-release none: a build of Basalt's main at 035b152e, not a release
-changelog none at that commit: read its git log and pull requests (vendor/README.md)
+commit 7279d6ac (Basalt main, 2026-11-30)
+release none: a build of Basalt's main at 7279d6ac, not a release
+changelog none: read Basalt's git log and pull requests between the previous build (035b152e) and 7279d6ac
+build git archive 7279d6ac; npm ci; npm run build -w packages/tokens && npm run build -w packages/react; npm pack each workspace (Node 26)
+names the tarballs carry the commit, so a new build changes the file name and npm can't keep the old one from its lockfile or cache
