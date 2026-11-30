@@ -166,9 +166,9 @@
   .sofar-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 3ch; margin-top: 14px; }
   .sofar-act .note { flex: 1 1 30ch; }
   .btn { appearance: none; position: relative; height: 44px; margin: 0; padding: 0 20px; border: 1px solid var(--rail); border-radius: 8px; background: none; font: 500 16px / 1 var(--mono); color: var(--ink); cursor: pointer; }
-  .btn:hover { border-color: var(--ink); }
+  @media (hover: hover) { .btn:hover { border-color: var(--ink); } }
   .btn-solid { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-  .btn-solid:hover { background: var(--dim); border-color: var(--dim); }
+  @media (hover: hover) { .btn-solid:hover { background: var(--dim); border-color: var(--dim); } }
   /* Both labels take the same cell, so the button is as wide as the longer one and never moves. */
   .btn-swap { display: grid; }
   .btn-swap > span { grid-area: 1 / 1; }
@@ -179,9 +179,9 @@
   .cmd, button.ext { appearance: none; margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--ink); text-align: start; cursor: pointer; user-select: text; }
   .cmd, .ext { position: relative; border-radius: 3px; text-decoration: underline; text-decoration-color: var(--rail); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
   .ext { color: inherit; overflow-wrap: anywhere; }
-  .cmd:hover, .ext:hover { text-decoration-color: var(--ink); }
+  @media (hover: hover) { .cmd:hover, .ext:hover { text-decoration-color: var(--ink); } }
   .arrow { display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.7ch; fill: none; stroke: var(--faint); stroke-width: 1.15; stroke-linecap: square; stroke-linejoin: miter; }
-  .ext:hover .arrow { stroke: var(--ink); }
+  @media (hover: hover) { .ext:hover .arrow { stroke: var(--ink); } }
   .title .ext { text-decoration-thickness: 0.022em; text-underline-offset: 0.17em; }
   .title .arrow { width: 0.5em; height: 0.5em; margin-left: 0.3ch; stroke-width: 0.7; }
   .cmds { display: inline-flex; flex-wrap: wrap; gap: 4px 2.5ch; }
@@ -224,7 +224,7 @@
   .prompt[data-focused] .cursor { background: var(--ink); color: var(--bg); box-shadow: none; animation: breathe 1.15s linear 0.55s 9; }
   .keys { flex: none; display: flex; gap: 2px; margin-right: -9px; }
   .key { appearance: none; height: 36px; margin: 0; padding: 0 1.4ch; border: 0; border-radius: 8px; background: none; font: 400 16px / 1 var(--mono); color: var(--dim); cursor: pointer; }
-  .key:hover { background: var(--plate-2); color: var(--ink); }
+  @media (hover: hover) { .key:hover { background: var(--plate-2); color: var(--ink); } }
 
   /* The wall, lying under the prompt where the window is too narrow to stand it up. Beyond it, one line: the count so far. */
   .hwall { display: flex; height: 9px; margin: 14px 12px 0; }
@@ -279,7 +279,8 @@
     .way-tree > li:last-child::before { bottom: auto; height: 13.5px; }
     .way-tree > li::after { content: ""; position: absolute; left: 4px; top: 13px; width: 17px; height: 1px; background: var(--rail); }
     .way-host { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 3px; background: none; font: inherit; color: var(--dim); text-decoration: none; cursor: pointer; }
-    .way-host:hover, .way-tree > li[data-hot] .way-host { color: var(--ink); }
+    .way-tree > li[data-hot] .way-host { color: var(--ink); }
+    @media (hover: hover) { .way-host:hover { color: var(--ink); } }
     .way-tree > li[data-hot]::after { background: var(--ink); }
     .way-key { color: var(--faint); }
     .n { margin-left: auto; min-width: 2ch; text-align: right; color: var(--faint); font-variant-numeric: tabular-nums; }
