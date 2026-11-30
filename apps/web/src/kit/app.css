@@ -3,4 +3,5 @@
 @import "@srasyndicate/basalt/fonts.css";
 
 html { scrollbar-gutter: stable; }
-body { margin: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+/* Smoothing is each room's own (grayscale in dark, the system's in light): set here without a layer, it would beat the cockpit's layered rule. */
+body { margin: 0; text-rendering: optimizeLegibility; }
