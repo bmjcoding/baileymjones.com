@@ -187,8 +187,14 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const PHONE = `(max-width: ${breakpoint.md - 1}px)`;
 const phone = () => typeof matchMedia === "function" && matchMedia(PHONE).matches;
 /** The specimen board, and with it Basalt's stylesheet and the kit's lit figure: loaded when the cockpit is first entered, not on the front page. */
-const loadSpecimen = () => import("./inst/Specimen");
-const Specimen = React.lazy(() => loadSpecimen().then((m) => ({ default: m.Specimen })));
+let specimenModule: typeof import("./inst/Specimen") | undefined;
+const loadSpecimen = () => import("./inst/Specimen").then((m) => (specimenModule = m));
+const LazySpecimen = React.lazy(() => loadSpecimen().then((m) => ({ default: m.Specimen })));
+/** Once the board's code is in, it is drawn at once: a lazy component would still suspend for a frame, and a phone would scroll to where the empty board was. */
+function Specimen(props: React.ComponentProps<typeof LazySpecimen>) {
+  const Loaded = specimenModule?.Specimen;
+  return Loaded ? <Loaded {...props} /> : <React.Suspense fallback={null}><LazySpecimen {...props} /></React.Suspense>;
+}
 const INST: Record<string, string> = { blacksand: "run", basalt: "specimen", n1: "week", "sra-syndicate": "curve", writing: "reader", contact: "compose" };
 /** Which of the sandbox's files a record in the cockpit is. Opening one is reading it, and the run's record counts it. */
 const FILE_OF = (i: Item): string | null => (i.group === "now" ? "now" : i.group === "work" ? "work" : i.group === "writing" ? "writing" : i.group === "contact" ? "contact" : null);
@@ -1248,7 +1254,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
                     {item.id === "blacksand" && <RunInst id={bridge.id} entries={bridge.entries} turns={turns} hist={rhist} ask={ask} end={bridge.end} inputRef={runInput} />}
                     {item.id === "n1" && <Week week={v.week} day={v.day} setWeek={(w) => commit((x) => ({ ...x, week: w }))} setDay={(d) => commit((x) => ({ ...x, day: d }), { merge: "day" })} />}
                     {item.id === "sra-syndicate" && <Curve t={v.t} load={v.load} setT={(t, m) => commit((x) => ({ ...x, t }), m ? { merge: "t" } : {})} setLoad={(c) => commit((x) => { const l = Math.max(1, Math.min(4, c)); return { ...x, load: l, t: l > x.load ? Math.min(100, Math.round((x.load / l) * 100) + 4) : Math.min(x.t, 100) }; })} />}
-                    {item.id === "basalt" && <React.Suspense fallback={null}><Specimen spec={v.spec} stheme={v.stheme} dense={v.dense} page={v.theme} set={(p) => commit((x) => ({ ...x, ...p }))} did={(text) => push(text)} /></React.Suspense>}
+                    {item.id === "basalt" && <Specimen spec={v.spec} stheme={v.stheme} dense={v.dense} page={v.theme} set={(p) => commit((x) => ({ ...x, ...p }))} did={(text) => push(text)} />}
                     {item.id === "contact" && <Compose draft={draft} setDraft={setDraft} subjectRef={subjectRef} onLeave={leave} onSent={mailSent} />}
                   </Record>
                 );
