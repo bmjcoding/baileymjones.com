@@ -119,6 +119,7 @@ export const PUBLIC: Public = {
 //     "<host>: refused, 403 not-allowlisted. Written down."; "The run has ended. The sandbox is deleted; its record follows.";
 //     "Copied."; "A new run has started, in a fresh sandbox."
 import * as React from "react";
+import { isComposingKey, StatusLine } from "@srasyndicate/basalt";
 
 import { type Bridge, Cockpit } from "./cockpit/Cockpit";
 import { resolvePublic } from "./public";
@@ -168,7 +169,10 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
   const [erasing, setErasing] = React.useState<null | "files" | "all">(null);
   const [hot, setHot] = React.useState<string | null>(null);
   const [theme, setThemeState] = React.useState<Theme>(readTheme);
-  const [said, setSaid] = React.useState(again ? "A new run has started, in a fresh sandbox." : "");
+  const [said, setSaidText] = React.useState(again ? "A new run has started, in a fresh sandbox." : "");
+  // Each thing said is a new send, so the same words said twice ("Copied." again) are heard twice.
+  const [saidN, setSaidN] = React.useState(0);
+  const setSaid = React.useCallback((text: string) => { setSaidText(text); setSaidN((n) => n + 1); }, []);
   const [copied, setCopied] = React.useState(false);
 
   const [value, setValue] = React.useState("");
@@ -451,7 +455,7 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
             </section>
           </div>
           <p className="ended-note">Kept in this tab and nowhere else, with no cookies and no storage. Close the tab and it is gone.<br />“model calls: 0” is accurate. Nothing on this page calls a model.</p>
-          <p className="sr" role="status">{said}</p>
+          <StatusLine className="sr" sendId={saidN}>{said}</StatusLine>
         </main>
       </RunProvider>
     );
@@ -470,6 +474,8 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
   const ghost = candidates.length && caret.at === value.length && candidates[0].startsWith(value.toLowerCase()) ? candidates[0].slice(value.length) : "";
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     setBeat((b) => b + 1);
+    // A key an input method is composing with (Enter confirming a candidate, for one) is the input method's, not the prompt's.
+    if (isComposingKey(e.nativeEvent)) return;
     const page = () => Math.max(120, window.innerHeight - (dock.current?.offsetHeight ?? 0) - 80);
     if (e.key === "Enter") { e.preventDefault(); run(value); write(""); return; }
     if (e.key === "Tab" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -637,7 +643,7 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
         </aside>
 
         {erasing ? <div className="eraser" data-what={erasing} aria-hidden="true" /> : null}
-        <p className="sr" role="status">{said}</p>
+        <StatusLine className="sr" sendId={saidN}>{said}</StatusLine>
       </div>
       {/* The other room. It comes after the sandbox in the document, so the sandbox's skip link stays the first thing on the page. */}
       {opened ? <Cockpit bridge={bridge} /> : null}

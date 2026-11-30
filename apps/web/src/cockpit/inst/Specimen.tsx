@@ -2,7 +2,9 @@
 // @srasyndicate/basalt's React components and the kit's lit figure, on Basalt's tokens, with Basalt's theme and density applied to
 // this board alone. The tokens view reads the values back from the stylesheet the board is using, live.
 import * as React from "react";
-import { Badge, Button, Checkbox, Field, Input, Kbd, Meter, Segment, SegmentedControl, Slider, Switch } from "@srasyndicate/basalt";
+import { Badge, Button, Checkbox, Field, Input, Kbd, Meter, Slider, Switch } from "@srasyndicate/basalt";
+// Basalt's tokens and components, loaded with this board (the cockpit loads it lazily), so the front page never downloads them.
+import "@srasyndicate/basalt/styles.css";
 
 import { weight84 } from "kit/data";
 import { LitFigure } from "kit/react";

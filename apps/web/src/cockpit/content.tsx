@@ -1,6 +1,7 @@
 // What the instrument holds. Every fact is from the task and the discovery file; every sentence is in the [confirm] list at the
 // top of App.tsx. Nothing here is invented: no metrics, no dates beyond the store's opening, no employer.
 import * as React from "react";
+import { formatStamp } from "@srasyndicate/basalt";
 
 // His address is not here. The sandbox says "You are not handed his address", and that holds in the cockpit too: mail goes by the
 // sealed route in run.ts, which puts the address together only on the way out.
@@ -135,14 +136,13 @@ export function haystack(i: Item) {
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...o });
 let clockF: Intl.DateTimeFormat | null = null;
-let stampF: Intl.DateTimeFormat | null = null;
 let shortF: Intl.DateTimeFormat | null = null;
 /** "2:49:07 PM CST" */
 export const clock = (d: Date) => (clockF ??= fmt({ hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" })).format(d);
 /** "2:49 PM" */
 export const short = (d: Date) => (shortF ??= fmt({ hour: "numeric", minute: "2-digit" })).format(d);
 /** "14:49:07", a log's stamp. */
-export const stamp = (d: Date) => (stampF ??= fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })).format(d);
+export const stamp = (d: Date) => formatStamp(d, { timeZone: TZ }).text;
 
 /** Time left to the store's opening: "18d 09:10:51", or "open" once it has passed. */
 export function countdown(now: number) {

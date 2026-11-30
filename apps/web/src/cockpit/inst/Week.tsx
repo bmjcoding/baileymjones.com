@@ -1,6 +1,7 @@
 // N1, opened: one synthetic athlete's week as an instrument. Steps against the plan, a day nobody recorded shown as an empty seat
 // (never a zero), and the body-weight trend under the same seven columns. The data is kit/data's, which is made up and says so.
 import * as React from "react";
+import { trailingMean } from "@srasyndicate/basalt";
 
 import { steps14, weight84 } from "kit/data";
 import { DAYS, WEEKS } from "../state";
@@ -13,12 +14,11 @@ const dayDate = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "U
 const dayNum = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", day: "numeric" }).format(at(iso));
 const dayLabel = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" }).format(at(iso));
 
-/** The seven-day trend of weight at each day: the mean of the readings in the seven days ending there. */
+/** The seven-day trend of weight at each day: Basalt's trailing mean of the readings in the seven days ending there. */
+const TREND = trailingMean(weight84.values, { window: 7 });
 function trendAt(iso: string): number | null {
   const i = weight84.days.indexOf(iso);
-  if (i < 0) return null;
-  const xs = weight84.values.slice(Math.max(0, i - 6), i + 1).filter((v): v is number => v != null);
-  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+  return i < 0 ? null : TREND[i];
 }
 
 export function Week({ week, day, setWeek, setDay }: { week: 0 | 1; day: number; setWeek: (w: 0 | 1) => void; setDay: (d: number) => void }) {

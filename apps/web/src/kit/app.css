@@ -1,9 +1,6 @@
-/* What every director's app loads, in order: Basalt's tokens and components, Geist, then the kit (unlayered, so it wins over @layer basalt). */
-@import "@srasyndicate/basalt/styles.css";
+/* What both rooms load up front: Geist, and the page rules the rooms don't set themselves. Basalt's tokens and components
+   (styles.css) and the kit's CSS load with the cockpit's specimen board, the only place that draws them (inst/Specimen.tsx). */
 @import "@srasyndicate/basalt/fonts.css";
-@import "./kit.css";
 
-/* The page itself, as Basalt's HTML pages set it. */
-html { background: var(--basalt-surface-page); color: var(--basalt-text-primary); scrollbar-gutter: stable; }
-body { margin: 0; font-family: var(--basalt-font-family-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+html { scrollbar-gutter: stable; }
+body { margin: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }

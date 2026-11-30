@@ -3,6 +3,7 @@
 // printed: the sealed route in run.ts puts it together on the way out, and the proxy writes the mail down.
 // The draft lives in this component's memory, for as long as the cockpit is mounted: the run. Nothing is stored.
 import * as React from "react";
+import { isComposingKey } from "@srasyndicate/basalt";
 
 import { Ext, LINKS } from "../content";
 import { sealedAddress } from "../../run";
@@ -22,6 +23,7 @@ export function Compose({ draft, setDraft, onSent, onLeave, subjectRef }: { draf
     window.location.href = href;
   };
   const keys = (e: React.KeyboardEvent) => {
+    if (isComposingKey(e.nativeEvent)) return;
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); }
   };
   const words = body.trim() ? body.trim().split(/\s+/).length : 0;

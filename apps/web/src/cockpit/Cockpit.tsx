@@ -128,6 +128,8 @@
 //     session id; "you were last here …"; the Reach pane (the same links are on Contact and Now).
 import * as React from "react";
 import { flushSync } from "react-dom";
+import { BrandSvg, isComposingKey, useMediaQuery } from "@srasyndicate/basalt";
+import { breakpoint } from "@srasyndicate/basalt-tokens/breakpoints";
 
 import sraMark from "brand/sra-syndicate/mark.svg?raw";
 import type { Public } from "../public";
@@ -140,7 +142,6 @@ import { Compose, type Draft } from "./inst/Compose";
 import { Curve } from "./inst/Curve";
 import { Reader } from "./inst/Reader";
 import { interpret, RunInst, type Turn } from "./inst/Run";
-import { Specimen } from "./inst/Specimen";
 import { Week } from "./inst/Week";
 import {
   ago, agoShort, ask as askRelay, BASE, commitsOf, type Data, day, digest, EMPTY, EVERY, type Fetch, guessHost, langsOf, plural, readCommits,
@@ -182,7 +183,12 @@ const DEF = { nav: 46, log: 44 };
 const LIM = { nav: [38, 64], log: [36, 56] } as const;
 
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const phone = () => typeof matchMedia === "function" && matchMedia("(max-width: 719px)").matches;
+/** Under Basalt's md breakpoint (720): the cockpit is one column, as on a phone. */
+const PHONE = `(max-width: ${breakpoint.md - 1}px)`;
+const phone = () => typeof matchMedia === "function" && matchMedia(PHONE).matches;
+/** The specimen board, and with it Basalt's stylesheet and the kit's lit figure: loaded when the cockpit is first entered, not on the front page. */
+const loadSpecimen = () => import("./inst/Specimen");
+const Specimen = React.lazy(() => loadSpecimen().then((m) => ({ default: m.Specimen })));
 const INST: Record<string, string> = { blacksand: "run", basalt: "specimen", n1: "week", "sra-syndicate": "curve", writing: "reader", contact: "compose" };
 /** Which of the sandbox's files a record in the cockpit is. Opening one is reading it, and the run's record counts it. */
 const FILE_OF = (i: Item): string | null => (i.group === "now" ? "now" : i.group === "work" ? "work" : i.group === "writing" ? "writing" : i.group === "contact" ? "contact" : null);
@@ -268,7 +274,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
   const [drag, setDrag] = React.useState<"nav" | "log" | null>(null);
   /** Where the cursor sits on the first screen. It is a place, not a view: moving it changes nothing, and Enter opens it. */
   const [cur, setCur] = React.useState("blacksand");
-  const [isPhone, setIsPhone] = React.useState(phone);
+  const isPhone = useMediaQuery(PHONE);
   const [turns, setTurns] = React.useState<Turn[]>([]);
   const [rhist, setRhist] = React.useState<string[]>([]);
   const [draft, setDraft] = React.useState<Draft>({ subject: "", body: "" });
@@ -544,12 +550,8 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
 
   // On arrival, and each time the visitor comes back in, the contents take focus so the keys work at once. Not on a phone.
   React.useEffect(() => { if (bridge.active && !phone() && !plain) rest(); }, [bridge.active]); // eslint-disable-line react-hooks/exhaustive-deps
-  React.useEffect(() => {
-    const m = matchMedia("(max-width: 719px)");
-    const on = () => setIsPhone(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
+  // The specimen board's code and Basalt's stylesheet come in the first time the visitor enters the cockpit, so the board is ready when it is opened.
+  React.useEffect(() => { if (bridge.active) void loadSpecimen(); }, [bridge.active]);
   // When what is on show changes and focus was on something that is gone, it comes to rest where the keys work.
   React.useEffect(() => {
     if (!bridge.active || plain || phone()) return;
@@ -817,6 +819,8 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
   const cmdKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!cmd) return;
     e.stopPropagation();
+    // A key an input method is composing with (Enter confirming a candidate, for one) is the input method's, not the command line's.
+    if (isComposingKey(e.nativeEvent)) return;
     if (e.key === "Escape") { e.preventDefault(); closeCmd(); return; }
     if (e.key === "Enter") { e.preventDefault(); runCmd(cmd.text); return; }
     if (e.key === "Tab") {
@@ -1244,7 +1248,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
                     {item.id === "blacksand" && <RunInst id={bridge.id} entries={bridge.entries} turns={turns} hist={rhist} ask={ask} end={bridge.end} inputRef={runInput} />}
                     {item.id === "n1" && <Week week={v.week} day={v.day} setWeek={(w) => commit((x) => ({ ...x, week: w }))} setDay={(d) => commit((x) => ({ ...x, day: d }), { merge: "day" })} />}
                     {item.id === "sra-syndicate" && <Curve t={v.t} load={v.load} setT={(t, m) => commit((x) => ({ ...x, t }), m ? { merge: "t" } : {})} setLoad={(c) => commit((x) => { const l = Math.max(1, Math.min(4, c)); return { ...x, load: l, t: l > x.load ? Math.min(100, Math.round((x.load / l) * 100) + 4) : Math.min(x.t, 100) }; })} />}
-                    {item.id === "basalt" && <Specimen spec={v.spec} stheme={v.stheme} dense={v.dense} page={v.theme} set={(p) => commit((x) => ({ ...x, ...p }))} did={(text) => push(text)} />}
+                    {item.id === "basalt" && <React.Suspense fallback={null}><Specimen spec={v.spec} stheme={v.stheme} dense={v.dense} page={v.theme} set={(p) => commit((x) => ({ ...x, ...p }))} did={(text) => push(text)} /></React.Suspense>}
                     {item.id === "contact" && <Compose draft={draft} setDraft={setDraft} subjectRef={subjectRef} onLeave={leave} onSent={mailSent} />}
                   </Record>
                 );
@@ -1565,7 +1569,7 @@ function Record({ item, cd, marked, repos, src, now, hidden, countable, onLeave,
   return (
     <div className={"rec" + (inst ? " has-inst" : "")}>
       <div className="rec-head">
-        {item.id === "sra-syndicate" && <span className="datum" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sraMark }} />}
+        {item.id === "sra-syndicate" && <span className="datum" aria-hidden="true"><BrandSvg source={sraMark} /></span>}
         <div>
           <p className="dh">{contact ? "Write to him" : item.name}</p>
           <p className="lede">{contact ? "You are not handed his address. The proxy adds it on the way out, and your mail app opens with it filled in." : item.line}</p>

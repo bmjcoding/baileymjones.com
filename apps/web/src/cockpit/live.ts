@@ -1,6 +1,8 @@
 // The wire: everything this page learns after its first screen comes through here, from one read-only relay with an exact
 // list. Each request is kept as a record a visitor can open; nothing is padded, guessed or invented when a source is thin or
 // down. This file has no React in it: it asks, classifies the answer and reads the four shapes the page knows.
+import { formatAge, formatDay, safeHref } from "@srasyndicate/basalt";
+
 import { TZ } from "./content";
 
 /** The director's relay. It answers an exact list of public sources about him and refuses everything else with 403. */
@@ -97,7 +99,7 @@ export function readRepos(text: string): Repo[] {
     name: String(r.name), description: r.description ? String(r.description) : null, fork: !!r.fork, archived: !!r.archived,
     language: r.language ? String(r.language) : null, pushed: Date.parse(r.pushed_at), created: Date.parse(r.created_at),
     license: r.license?.spdx_id && r.license.spdx_id !== "NOASSERTION" ? String(r.license.spdx_id) : null,
-    issues: Number(r.open_issues_count) || 0, branch: String(r.default_branch || "main"), url: String(r.html_url),
+    issues: Number(r.open_issues_count) || 0, branch: String(r.default_branch || "main"), url: safeHref(String(r.html_url)) ?? `https://github.com/${OWNER}/${encodeURIComponent(String(r.name))}`,
   })).filter((r) => Number.isFinite(r.pushed)).sort((x, y) => y.pushed - x.pushed);
 }
 
@@ -125,13 +127,13 @@ export function readEvents(text: string): Ev[] {
         if (p.ref_type === "repository") out.push({ ...base, kind: "repository", verb: "new repository", href: web });
         else out.push({ ...base, kind: p.ref_type === "tag" ? "tag" : "branch", verb: p.ref_type === "tag" ? "tagged" : "new branch", ref, href: ref ? `${web}/tree/${ref}` : web });
         break;
-      case "ForkEvent": out.push({ ...base, kind: "fork", verb: "forked", href: p.forkee?.html_url ? String(p.forkee.html_url) : web }); break;
+      case "ForkEvent": out.push({ ...base, kind: "fork", verb: "forked", href: safeHref(String(p.forkee?.html_url ?? "")) ?? web }); break;
       case "PullRequestEvent": out.push({ ...base, kind: "pr", verb: `${p.action === "closed" ? "closed" : p.action === "reopened" ? "reopened" : "opened"} pull request`, num, title, href: `${web}/pull/${num}` }); break;
-      case "IssueCommentEvent": out.push({ ...base, kind: "comment", verb: "commented on", num, title, href: String(p.comment?.html_url || p.issue?.html_url || web) }); break;
-      case "PullRequestReviewEvent": out.push({ ...base, kind: "review", verb: "reviewed", num, title, href: String(p.review?.html_url || `${web}/pull/${num}`) }); break;
+      case "IssueCommentEvent": out.push({ ...base, kind: "comment", verb: "commented on", num, title, href: safeHref(String(p.comment?.html_url || p.issue?.html_url || "")) ?? web }); break;
+      case "PullRequestReviewEvent": out.push({ ...base, kind: "review", verb: "reviewed", num, title, href: safeHref(String(p.review?.html_url || "")) ?? `${web}/pull/${num}` }); break;
       case "PullRequestReviewCommentEvent":
         if (reviews.has(p.comment?.pull_request_review_id)) break;
-        out.push({ ...base, kind: "review", verb: "review comment on", num, title, href: String(p.comment?.html_url || `${web}/pull/${num}`) });
+        out.push({ ...base, kind: "review", verb: "review comment on", num, title, href: safeHref(String(p.comment?.html_url || "")) ?? `${web}/pull/${num}` });
         break;
       default: out.push({ ...base, kind: "other", verb: String(e.type || "event").replace(/Event$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase(), href: web });
     }
@@ -173,8 +175,8 @@ export function readCommits(text: string): Commit[] {
   if (!Array.isArray(a)) throw new Error("not a list");
   return a.map((c) => ({
     sha: String(c.sha), at: Date.parse(c.commit?.author?.date), author: String(c.commit?.author?.name || ""), own: c.author?.login === OWNER,
-    subject: String(c.commit?.message || "").split("\n")[0], href: String(c.html_url),
-  })).filter((c) => c.sha && Number.isFinite(c.at));
+    subject: String(c.commit?.message || "").split("\n")[0], href: safeHref(String(c.html_url)) ?? "",
+  })).filter((c) => c.sha && c.href && Number.isFinite(c.at));
 }
 export function readLangs(text: string): Langs {
   const o = JSON.parse(text) as Record<string, number>;
@@ -184,11 +186,11 @@ export function readLangs(text: string): Langs {
 // ── Saying it ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...o });
-let dayF: Intl.DateTimeFormat | null = null, dayYF: Intl.DateTimeFormat | null = null, hmF: Intl.DateTimeFormat | null = null, keyF: Intl.DateTimeFormat | null = null, hm12F: Intl.DateTimeFormat | null = null, yearF: Intl.DateTimeFormat | null = null;
-/** "Nov 1", or "Jan 4, 2025" when it is not this year. Always his calendar. */
+let hmF: Intl.DateTimeFormat | null = null, keyF: Intl.DateTimeFormat | null = null, hm12F: Intl.DateTimeFormat | null = null;
+/** "Nov 1", or "Jan 4, 2025" when it is not this year (or always, with `year`). Always his calendar. Basalt's formatDay, which glues the month to its day. */
 export function day(ms: number, now = Date.now(), year = false) {
-  yearF ??= f({ year: "numeric" });
-  return !year && yearF.format(ms) === yearF.format(now) ? (dayF ??= f({ day: "numeric", month: "short" })).format(ms) : (dayYF ??= f({ day: "numeric", month: "short", year: "numeric" })).format(ms);
+  // formatDay writes the year when the day is not in `now`'s year; for `year`, `now` is the epoch, a year no record falls in.
+  return formatDay(ms, { now: year ? 0 : now, timeZone: TZ }).text;
 }
 /** "09:39", his clock. */
 export const hm = (ms: number) => (hmF ??= f({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" })).format(ms);
@@ -197,17 +199,8 @@ export const hm12 = (ms: number) => (hm12F ??= new Intl.DateTimeFormat("en-US", 
 /** "2026-11-01": the day an instant falls on in Dallas–Fort Worth. */
 export const dayKey = (ms: number) => (keyF ??= new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })).format(ms);
 
-/** "11 days ago", "3 months ago", "6 years ago": coarse on purpose, since the date sits beside it. */
-export function ago(ms: number, now = Date.now()) {
-  const s = Math.max(0, Math.round((now - ms) / 1000));
-  const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"} ago`;
-  if (s < 90) return "just now";
-  if (s < 3600 * 1.5) return say(Math.round(s / 60), "minute");
-  if (s < 86400 * 1.5) return say(Math.round(s / 3600), "hour");
-  if (s < 86400 * 45) return say(Math.round(s / 86400), "day");
-  if (s < 86400 * 548) return say(Math.round(s / (86400 * 30.44)), "month");
-  return say(Math.round(s / (86400 * 365.25)), "year");
-}
+/** "11 days ago", "3 months ago", "6 years ago": coarse on purpose, since the date sits beside it. Basalt's formatAge, ported from here. */
+export const ago = (ms: number, now = Date.now()) => formatAge(ms, now);
 /** The list's narrow column: "11d", "3mo", "6y". */
 export function agoShort(ms: number, now = Date.now()) {
   const d = Math.max(0, (now - ms) / 86400000);
