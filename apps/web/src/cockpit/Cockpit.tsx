@@ -130,6 +130,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import { BrandSvg, isComposingKey, useMediaQuery } from "@srasyndicate/basalt";
 import { breakpoint } from "@srasyndicate/basalt-tokens/breakpoints";
+import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 
 import sraMark from "brand/sra-syndicate/mark.svg?raw";
 import type { Public } from "../public";
@@ -1466,7 +1467,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
                   <button type="button" className="lk" onClick={() => stopReplay()}>stop <K>esc</K></button>
                 </p>
               ) : msg ? (
-                <p className={"msg" + (msg.bad ? " bad" : "")} role="status">{msg.text}</p>
+                <p className={"msg" + (msg.bad ? " bad" : "")} role="status">{msg.bad && <XCircleIcon className="x" weight="regular" aria-hidden="true" />}{msg.text}</p>
               ) : <span className="sp" />}
               <p className="meter">
                 <button type="button" className="lk cmdlk" onClick={() => openCmd()}><K>:</K> command</button>

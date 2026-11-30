@@ -4,9 +4,10 @@
    The form is one column (the first screen: who he is and what is happening now, over one table of everything that opens), a
    header line above and a status line below. The instrument's own machinery (the session, the sources) is a drawer under the
    column, shut until asked for. The panes are still here, a layout away, without their corner brackets and rulers.
-   One colour, the sandbox's own (--no), used as the sandbox uses it: on what was refused, and nothing else. What has just
-   changed (a source that has just answered, an event that is new since you arrived) is told by weight and words, never colour.
-   Focus, the cursor and "now" are ink. There is no second hue. */
+   One colour, the sandbox's own (--no), used as the sandbox uses it: on what was refused. One more, Basalt's danger ink (--danger),
+   on an error in the status line, always with its X mark and its words. What has just changed (a source that has just answered, an
+   event that is new since you arrived) is told by weight and words, never colour. Focus, the cursor and "now" are ink.
+   Motion is on Basalt's duration tokens and its ease-out (written as values: the cockpit doesn't load Basalt's tokens). */
 
 /* The whole sheet sits inside one rule, so it applies only while the visitor is in the cockpit (the sandbox has its own sheet, and
    both use the same class names). Keyframes, @property and the view-transition parts cannot nest, so they sit outside. */
@@ -14,8 +15,8 @@
 @property --rows { syntax: "<integer>"; inherits: false; initial-value: 999; }
 @keyframes paint { from { --rows: 0; } to { --rows: 36; } }
 @keyframes rows-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); overflow: clip; }
-::view-transition-old(*), ::view-transition-new(*) { width: auto; height: auto; object-fit: none; object-position: left top; animation-duration: 160ms; }
+::view-transition-group(*) { animation-duration: 200ms; /* duration-slow */ animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out */ overflow: clip; }
+::view-transition-old(*), ::view-transition-new(*) { width: auto; height: auto; object-fit: none; object-position: left top; animation-duration: 150ms /* duration-base */; }
 ::view-transition-group(root) { animation-duration: 0s; }
 
 :root[data-room="cockpit"] {
@@ -41,6 +42,7 @@
     --chip: #212124;
     --bar: #74736e;
     --no: #ff5a26;          /* refused. Nothing else. The sandbox’s value. */
+    --danger: oklch(0.7 0.191 22); /* an error in the status line: Basalt’s status-danger, dark */
     --well: #060607;
     --scrim: rgb(0 0 0 / 0.62);
     --shadow: 0 24px 64px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
@@ -54,6 +56,7 @@
     --line: #d3d2cb;
     --rule: #e2e1db;
     --tick: #8d8c85;        /* 3:1 on the page (3.04:1) */
+    --danger: oklch(0.51 0.19 25); /* Basalt’s status-danger, light */
     --edge-live: #85847d;
     --axis: #b9b8b0;
     --hover: #ecebe6;
@@ -127,7 +130,7 @@
   /* Quiet is a step down in ink, not a fade: every line can still be read while it is there. */
   .app.frozen { --ink: #a9a8a1; --dim: #8f8e88; pointer-events: none; }
   &[data-theme="light"] .app.frozen { --ink: #4d4c47; --dim: #5f5e58; }
-  .eraser { position: fixed; left: 0; top: 0; bottom: 0; width: var(--inside-w, 100vw); z-index: 30; background: var(--bg); animation: erase 700ms steps(14, jump-none) both; }
+  .eraser { position: fixed; left: 0; top: 0; bottom: 0; width: var(--inside-w, 100vw); z-index: 30; background: var(--bg); animation: erase 600ms /* duration-figure */ steps(14, jump-none) both; }
 
   /* The header: the way back, where you are, the layout, the plain page and the manual. One row. */
   .top { display: flex; align-items: center; gap: 1ch; height: calc(var(--lh) * 2); min-width: 0; white-space: nowrap; }
@@ -215,7 +218,7 @@
   .wait { color: var(--faint); max-width: 64ch; text-wrap: pretty; }
   .wait .lk { margin-left: 0.5ch; }
   /* Fetched lines arrive the way a terminal prints them: top to bottom, in rows. Once. */
-  .print { animation: rows-in 320ms steps(8, end) both; }
+  .print { animation: rows-in 300ms steps(8, end) both; } /* duration-slower */
   .pane-act { display: inline-flex; align-items: center; justify-content: center; gap: 0.6ch; min-width: 24px; height: 24px; color: var(--faint); }
   .pane-act.wide { padding: 0 0.5ch; }
   .pane-act .k { background: transparent; color: var(--faint); }
@@ -290,10 +293,10 @@
   /* ── Resizing ───────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
   .sep { position: relative; cursor: col-resize; touch-action: none; outline: none; }
-  .sep::before { content: ""; position: absolute; top: var(--lh); bottom: var(--lh); left: 50%; width: 1px; background: var(--edge-live); opacity: 0; transition: opacity 120ms ease-out; }
+  .sep::before { content: ""; position: absolute; top: var(--lh); bottom: var(--lh); left: 50%; width: 1px; background: var(--edge-live); opacity: 0; transition: opacity 100ms cubic-bezier(0.16, 1, 0.3, 1) /* duration-fast, ease-out */; }
   .sep:hover::before, .sep:focus-visible::before, .dragging .sep::before { opacity: 1; }
   .sep:focus-visible::before { width: 2px; margin-left: -0.5px; background: var(--ink); }
-  .readout { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%); padding: 0 1ch; border-radius: 4px; background: var(--ink); color: var(--bg); font: 500 12px / 20px var(--mono); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms ease-out; }
+  .readout { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%); padding: 0 1ch; border-radius: 4px; background: var(--ink); color: var(--bg); font: 500 12px / 20px var(--mono); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms cubic-bezier(0.16, 1, 0.3, 1) /* duration-fast, ease-out */; }
   .sep:focus-visible .readout, .dragging .sep:active .readout { opacity: 1; }
   .dragging, .dragging * { cursor: col-resize !important; user-select: none; }
 
@@ -759,7 +762,8 @@
   .status { position: relative; display: flex; align-items: center; gap: 2ch; height: calc(var(--lh) * 2); border-top: 1px solid var(--line); color: var(--faint); white-space: nowrap; }
   .status .sp { flex: 1; }
   .msg { flex: 1; min-width: 0; text-align: center; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
-  .msg.bad { color: var(--ink); font-weight: 500; }
+  .msg.bad { color: var(--danger); font-weight: 500; }
+  .msg .x { width: 16px; height: 16px; margin-right: 0.6ch; vertical-align: -3px; } /* Basalt's error mark, in a 16px seat */
   .replay { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2ch; color: var(--ink); }
   .rp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-right: -1ch; }
   .meter { display: flex; justify-content: flex-end; gap: 3ch; align-items: center; }

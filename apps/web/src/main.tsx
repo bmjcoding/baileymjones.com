@@ -10,6 +10,7 @@ import "./site.css";
 import "./run.css";
 import "./cockpit/deck.css";
 import { App } from "./App";
+import "./theme-color";
 
 document.documentElement.setAttribute("data-room", /^#(\/|plain$)/.test(location.hash) ? "cockpit" : "sandbox");
 document.title = "Bailey M. Jones";

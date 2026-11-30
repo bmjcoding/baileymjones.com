@@ -241,7 +241,7 @@
      colour for a moment when it does not. */
   & { --hatching: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 7 7-1M-1 1 1-1M5 7 7 5' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); }
   .bar { position: absolute; background: var(--ink); }
-  .bar[data-event="accept"] { animation: pass 360ms cubic-bezier(0.2, 0, 0, 1); }
+  .bar[data-event="accept"] { animation: pass 300ms cubic-bezier(0.16, 1, 0.3, 1); } /* duration-slower, ease-out */
   .bar[data-event="deny"] { animation: refuse 1500ms step-end; }
   .hwall .bar { --out: 0 7px; }
 
@@ -283,7 +283,7 @@
     .way-tree > li[data-hot]::after { background: var(--ink); }
     .way-key { color: var(--faint); }
     .n { margin-left: auto; min-width: 2ch; text-align: right; color: var(--faint); font-variant-numeric: tabular-nums; }
-    .n:not([data-n="0"]) { color: var(--ink); animation: tick 220ms step-end; }
+    .n:not([data-n="0"]) { color: var(--ink); animation: tick 200ms step-end; /* duration-slow */ }
     .way-tree > li[data-hot] .n { color: var(--ink); }
     .way-else { display: flex; align-items: baseline; justify-content: space-between; height: 26px; margin-top: 4px; padding-left: 28px; line-height: 26px; color: var(--faint); }
     .way-no { display: flex; gap: 1ch; }
@@ -318,7 +318,7 @@
   .run:not([data-phase="running"]) :is(.key, .strip-btn, .host) { color: var(--faint); cursor: default; }
 
   /* Unprinting: what was printed goes, from the last line up, a row at a time. */
-  .eraser { position: fixed; left: 0; top: 0; bottom: 0; width: var(--inside-w, 100vw); z-index: 9; background: var(--bg); animation: erase 700ms steps(14, jump-none) both; }
+  .eraser { position: fixed; left: 0; top: 0; bottom: 0; width: var(--inside-w, 100vw); z-index: 9; background: var(--bg); animation: erase 600ms /* duration-figure */ steps(14, jump-none) both; }
   .eraser[data-what="all"] { z-index: 30; }
 
   /* ── After the run: the record ───────────────────────────────────────────────────────────────────────────────────────────── */
