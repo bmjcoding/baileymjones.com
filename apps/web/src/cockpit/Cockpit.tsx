@@ -684,9 +684,13 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
   const openSource = (key: string) => { const num = srcRef.current[key]?.n; if (num) openFetch(num); else openSources(); };
   const share = () => {
     const url = location.href.split("#")[0] + toHash(vRef.current);
-    navigator.clipboard?.writeText(url).catch(() => undefined);
-    say(`Copied a link to this view: ${toHash(vRef.current)}`);
-    push("Copied a link to this view.");
+    // Said once the clipboard has answered: when the browser refuses, the line says so and writes the link out to select.
+    const hash = toHash(vRef.current);
+    const wrote = navigator.clipboard ? navigator.clipboard.writeText(url).then(() => true, () => false) : Promise.resolve(false);
+    void wrote.then((ok) => {
+      if (ok) { say(`Copied a link to this view: ${hash}`); push("Copied a link to this view."); }
+      else { say(`Not copied: this browser didn't allow it. The link is ${url}`); push("Tried to copy a link to this view. The browser didn't allow it."); }
+    });
   };
   const focusFilter = () => {
     if (vRef.current.zoom && vRef.current.zoom !== "nav") commit((x) => ({ ...x, zoom: null }));

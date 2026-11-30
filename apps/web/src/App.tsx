@@ -174,6 +174,7 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
   const [saidN, setSaidN] = React.useState(0);
   const setSaid = React.useCallback((text: string) => { setSaidText(text); setSaidN((n) => n + 1); }, []);
   const [copied, setCopied] = React.useState(false);
+  const [copyFailed, setCopyFailed] = React.useState(false);
 
   const [value, setValue] = React.useState("");
   const [caret, setCaret] = React.useState({ at: 0, end: 0, scroll: 0 });
@@ -410,13 +411,16 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
 
   const copy = async () => {
     const text = recordText(id, entries);
+    let ok = true;
     try { await navigator.clipboard.writeText(text); } catch {
       const area = document.createElement("textarea");
       area.value = text; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0";
       document.body.appendChild(area); area.select();
-      try { document.execCommand("copy"); } catch { /* nothing more to try: the record is on the page to select */ }
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
       area.remove();
     }
+    // The browser can refuse both ways of copying. Then it says so, and the record is on the page to select.
+    if (!ok) { setCopyFailed(true); setSaid("Not copied: this browser didn't allow it. Select the record to copy it."); later(() => setCopyFailed(false), 2400); return; }
     setCopied(true); setSaid("Copied.");
     later(() => setCopied(false), 2400);
   };
@@ -433,7 +437,7 @@ function Run({ onNew, again }: { onNew: () => void; again: boolean }) {
           <h1 className="sr">The record of this run</h1>
           <RecordLines ended className="rec-final" />
           <p className="ended-act">
-            <button type="button" className="btn btn-solid" onClick={copy}><span className="btn-swap" data-on={copied ? "" : undefined}><span>Copy the record</span><span aria-hidden={!copied}>Copied</span></span></button>
+            <button type="button" className="btn btn-solid" onClick={copy}><span className="btn-swap" data-on={copied || copyFailed ? "" : undefined}><span>Copy the record</span><span aria-hidden={!(copied || copyFailed)}>{copyFailed ? "Not copied" : "Copied"}</span></span></button>
             <button type="button" className="btn" onClick={onNew}>Start a new run</button>
           </p>
           <div className="ended-detail">

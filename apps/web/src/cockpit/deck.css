@@ -4,16 +4,15 @@
    The form is one column (the first screen: who he is and what is happening now, over one table of everything that opens), a
    header line above and a status line below. The instrument's own machinery (the session, the sources) is a drawer under the
    column, shut until asked for. The panes are still here, a layout away, without their corner brackets and rulers.
-   One colour, the sandbox's own (--no), used as the sandbox uses it: on what was refused, and for a moment on what has just
-   changed (a source that has just answered, an event that is new since you arrived). Focus, the cursor and "now" are ink.
-   There is no second hue. */
+   One colour, the sandbox's own (--no), used as the sandbox uses it: on what was refused, and nothing else. What has just
+   changed (a source that has just answered, an event that is new since you arrived) is told by weight and words, never colour.
+   Focus, the cursor and "now" are ink. There is no second hue. */
 
 /* The whole sheet sits inside one rule, so it applies only while the visitor is in the cockpit (the sandbox has its own sheet, and
    both use the same class names). Keyframes, @property and the view-transition parts cannot nest, so they sit outside. */
 
 @property --rows { syntax: "<integer>"; inherits: false; initial-value: 999; }
 @keyframes paint { from { --rows: 0; } to { --rows: 36; } }
-@keyframes settle { 0%, 35% { color: var(--no); } 100% { color: var(--faint); } }
 @keyframes rows-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 ::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); overflow: clip; }
 ::view-transition-old(*), ::view-transition-new(*) { width: auto; height: auto; object-fit: none; object-position: left top; animation-duration: 160ms; }
@@ -33,7 +32,7 @@
     --faint: #8f8e88;
     --line: #29292c;
     --rule: #1d1d20;        /* the ruler's ticks: decorative, never read */
-    --tick: #5c5c61;        /* a pane's corner brackets at rest: 3:1 on the page */
+    --tick: #5d5d62;        /* a pane's corner brackets at rest: 3:1 on the page (3.02:1) */
     --edge-live: #77767a;
     --axis: #3b3b40;        /* the day line and the plot's axis */
     --hover: #141416;
@@ -41,7 +40,7 @@
     --sel-live: #232326;
     --chip: #212124;
     --bar: #74736e;
-    --no: #ff5a26;          /* refused, or just changed. Nothing else. The sandbox’s value. */
+    --no: #ff5a26;          /* refused. Nothing else. The sandbox’s value. */
     --well: #060607;
     --scrim: rgb(0 0 0 / 0.62);
     --shadow: 0 24px 64px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
@@ -54,7 +53,7 @@
     --faint: #5f5e58;
     --line: #d3d2cb;
     --rule: #e2e1db;
-    --tick: #8f8e87;
+    --tick: #8d8c85;        /* 3:1 on the page (3.04:1) */
     --edge-live: #85847d;
     --axis: #b9b8b0;
     --hover: #ecebe6;
@@ -78,6 +77,8 @@
     *, *::before, *::after { box-sizing: border-box; }
     & { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { margin: 0; font: 400 var(--fs) / var(--lh) var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; -webkit-font-smoothing: antialiased; }
+    /* Grayscale smoothing in dark; light is left to the system, as Basalt sets it. */
+    &[data-theme="light"] body { -webkit-font-smoothing: auto; }
     p, ul, ol, h1, h2, h3, h4, dl, dd, table, figure { margin: 0; }
     ul, ol { padding: 0; list-style: none; }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
@@ -202,14 +203,12 @@
   .pane-acts:not(:has(.tap, .wide, .pane-act[aria-label^="esc"])) { background: none; }
   .pane:hover > .pane-acts, .pane:focus-within > .pane-acts { background: var(--bg); }
 
-  /* The tap: where a pane's data came from, when, and the state the source is in. A shape and a word, never colour alone. The one
-     colour shows on the mark for a moment when an answer has just landed, then settles. */
+  /* The tap: where a pane's data came from, when, and the state the source is in. A shape and a word, never colour alone. */
   .tap { display: inline-flex; align-items: center; gap: 0.8ch; min-width: 0; font: 400 12px / var(--lh) var(--mono); color: var(--faint); white-space: nowrap; border-radius: 4px; }
   button.tap { min-height: 24px; }
   button.tap:hover { color: var(--ink); }
   .tapmark { width: 8px; height: 8px; flex: none; fill: currentColor; stroke: none; }
   .tapmark .hollow { fill: none; stroke: currentColor; stroke-width: 1; }
-  .tap.just .tapmark { animation: settle 2400ms ease-out both; }
   .tap.is-down, .tap.is-stale { color: var(--dim); }
   .prov { display: flex; flex-wrap: wrap; gap: 0 3ch; margin-top: var(--half); }
   .prov.inline { display: flex; margin-top: 0; }
@@ -644,7 +643,6 @@
   .ln.ev:focus-visible { outline-offset: -2px; background: var(--sel-live); }
   /* New since you arrived: heavier, and its time takes the one colour for a moment. */
   .ln.ev.fresh .obj { font-weight: 500; }
-  .ln.ev.fresh .ts { animation: settle 2400ms ease-out both; }
   .rule { display: flex; align-items: center; gap: 1.5ch; padding: 0 1ch; font: 400 12px / var(--lh) var(--mono); color: var(--faint); white-space: nowrap; }
   .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .rule.end { flex-wrap: wrap; gap: 0 1.5ch; }
@@ -969,16 +967,19 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
     .paint { animation: none; clip-path: none; }
-    .tap.just .tapmark, .ln.ev.fresh .ts, .print, .eraser { animation: none; }
+    .print, .eraser { animation: none; }
   }
   @media (forced-colors: active) {
     .pane, .help { border-color: CanvasText; }
-    .row.sel, .row.cmp, .ln.at { outline: 1px solid Highlight; }
+    /* The chosen row is Highlight with HighlightText, as Basalt marks a chosen item; no outline marks a state. !important: the
+       focused-list rules above are more specific, and in forced colours this must win over all of them. */
+    .row.sel, .row.cmp, .ln.at { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+    .row.sel *, .row.cmp *, .ln.at * { forced-color-adjust: none; color: HighlightText !important; background: transparent !important; }
     .cursor, .rp-dot, .rdot, .cv-plot .dot, .dl-now, .ruler b { background: CanvasText; }
     .dayline::before, .dl-day, .dl-hours i, .ruler i, .col i, .langbar i, .langnames i { background: CanvasText; }
     .mark.on { fill: CanvasText; }
     .bar { background: CanvasText; forced-color-adjust: none; }
-    .wk-col.on .d { outline: 1px solid Highlight; }
+    .wk-col.on .d { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
     .paint { clip-path: none; animation: none; }
   }
 

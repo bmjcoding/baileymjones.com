@@ -19,14 +19,17 @@ const isColour = (name: string) => /surface|text|border|action/.test(name);
 
 function Tokens({ board, stamp }: { board: React.RefObject<HTMLDivElement | null>; stamp: string }) {
   const [vals, setVals] = React.useState<[string, string][]>([]);
+  const own = React.useRef<HTMLTableElement>(null);
   React.useLayoutEffect(() => {
-    const el = board.current;
+    // Read the board from the table's own place: the board's ref is set after this table's layout effect (a parent's ref comes
+    // after its children's effects), so when the board opened straight on its tokens, board.current was null and the table stayed empty.
+    const el = own.current?.closest<HTMLDivElement>(".board") ?? board.current;
     if (!el) return;
     const cs = getComputedStyle(el);
     setVals(TOKENS.map((t) => [t, cs.getPropertyValue(t).trim()]));
   }, [board, stamp]);
   return (
-    <table className="tok">
+    <table ref={own} className="tok">
       <caption className="sr">Basalt tokens, read from this board’s stylesheet</caption>
       <thead><tr><th scope="col">token</th><th scope="col">value here, now</th></tr></thead>
       <tbody>

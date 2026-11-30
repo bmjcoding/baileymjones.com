@@ -609,7 +609,7 @@ export function interpret(raw: string, session: Session): Result {
       if (mode && mode !== "dark" && mode !== "light") return fail(<p>theme: dark or light. <span className="cmds"><Cmd run="theme dark" /><Cmd run="theme light" /></span></p>);
       const next: Theme = mode ? (mode as Theme) : session.theme === "dark" ? "light" : "dark";
       session.setTheme(next);
-      return says(<><ul className="table table-2"><li><span className="k">theme</span><span className="d d-ink">{next}</span></li></ul><p className="note">For this run. Nothing is saved; the next run starts from your device’s setting. <Cmd run={`theme ${next === "dark" ? "light" : "dark"}`} /> switches back.</p></>);
+      return says(<><ul className="table table-2"><li><span className="k">theme</span><span className="d d-ink">{next}</span></li></ul><p className="note">For this run. Nothing is saved; the next run starts dark. <Cmd run={`theme ${next === "dark" ? "light" : "dark"}`} /> switches back.</p></>);
     }
     case "history":
       return { out: <ol className="history">{session.history.map((h, i) => <li key={i}><span className="k">{String(i + 1).padStart(String(session.history.length).length, " ")}</span><Cmd run={h} /></li>)}</ol> };

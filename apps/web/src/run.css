@@ -56,6 +56,8 @@
   *, *::before, *::after { box-sizing: border-box; }
   & { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; scrollbar-color: var(--rail) transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { margin: 0; font: 400 var(--fs) / var(--lh) var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+  /* Grayscale smoothing in dark; light is left to the system, as Basalt sets it. */
+  &[data-theme="light"] body { -webkit-font-smoothing: auto; }
   ::selection { background: var(--ink); color: var(--bg); }
   p, ul, ol, h1, h2 { margin: 0; }
   h2 { font: inherit; }
@@ -145,7 +147,7 @@
   .legend span { display: inline-flex; align-items: center; gap: 2px; }
   .legend kbd { margin-right: 4px; }
   .legend kbd + kbd { margin-left: -2px; }
-  kbd { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 5px; background: var(--plate-2); color: var(--ink); font: 500 13px / 22px var(--mono); text-align: center; }
+  kbd { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 5px; background: var(--plate-2); color: var(--ink); font: 500 13px / 20px var(--mono); text-align: center; } /* Basalt's key chip height (size-kbd) */
   @media (hover: none) { [data-kbd-hint] { display: none; } }
 
   /* A line of the proxy's log: the machine's own voice, a size down. What happened is in ink; a refusal is in the one colour. */
@@ -379,6 +381,12 @@
     .cursor, .prompt[data-focused] .cursor { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
     .tree > li::before, .tree > li::after { background: CanvasText; }
     .wall, .hwall, .bridge { display: none; } /* drawn art is not drawn in forced colours; the list and the counts are text and stay */
+  }
+
+  /* Nothing is pinned under 480 tall (a phone held sideways is about 390): the prompt sits after the session, in the flow. */
+  @media (max-height: 479px) {
+    .dock { position: static; }
+    .session { padding-bottom: 14px; }
   }
 
 }
