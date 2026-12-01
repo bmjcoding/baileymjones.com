@@ -1,0 +1,95 @@
+/* ONE LIGHT, cut down to what the site still draws: the lit figure in the cockpit's Basalt specimen board. Prototype only.
+   Every value that is not a --basalt-* token is the prototype's own, named --d-*. The display type, slab, grain, night sky,
+   ring, meter, split, month and stat rules went with the components that used them; git history has them. */
+
+:root {
+  --d-figure: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);          /* a chart's number: 40 → 56 */
+
+  /* Lit marks: the light a solid mark carries, brightest where it is highest. */
+  --d-lit-top: light-dark(oklch(0.24 0 0), oklch(0.97 0 0));
+  --d-lit-mid: light-dark(oklch(0.38 0 0), oklch(0.74 0 0));
+  --d-lit-base: light-dark(oklch(0.60 0 0), oklch(0.46 0 0));
+  --d-lit-cap: light-dark(oklch(0.16 0 0), oklch(1 0 0));
+  --d-ink-2: light-dark(oklch(0.52 0 0), oklch(0.66 0 0));  /* the second series: one step of ink down */
+  --d-falloff: light-dark(oklch(0.2 0 0 / 0.14), oklch(1 0 0 / 0.16));  /* the light under a line */
+  --d-ghost: light-dark(oklch(0 0 0 / 0.045), oklch(1 0 0 / 0.045));    /* an empty slot's fill */
+  --d-ghost-line: light-dark(oklch(0 0 0 / 0.42), oklch(1 0 0 / 0.36)); /* and its dashed edge (3:1) */
+  --d-guide: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.09));       /* a reference hairline */
+  --d-dim: 0.36;                                                         /* marks that are not the picked one */
+
+
+  /* Motion: one entrance per object, longer than a control's. */
+  --d-rise: 720ms;
+  --d-draw: 1100ms;
+  --d-stagger: 22ms;
+  --d-ease: cubic-bezier(0.16, 1, 0.3, 1);                  /* Basalt's ease-out */
+}
+
+/* ---------- Lit figures (charts) ---------- */
+.lit { margin: 0; display: grid; gap: 0; min-width: 0; color: var(--basalt-text-primary); font-family: var(--basalt-font-family-sans); }
+.lit-head { display: flex; align-items: center; gap: var(--basalt-space-3); min-height: var(--basalt-size-control-sm); }
+.lit-title { margin: 0; flex: 1; min-width: 0; color: var(--basalt-text-secondary); font: 500 var(--basalt-text-base-size) / var(--basalt-text-base-line-height) var(--basalt-font-family-sans); }
+.lit-toggle {
+  appearance: none; border: 0; background: none; padding: 0 var(--basalt-space-2); height: var(--basalt-size-control-sm); border-radius: var(--basalt-radius-sm);
+  color: var(--basalt-text-tertiary); font: 500 var(--basalt-text-xs-size) / 1 var(--basalt-font-family-sans); cursor: pointer;
+  transition: color var(--basalt-duration-fast) var(--basalt-ease-out), background-color var(--basalt-duration-fast) var(--basalt-ease-out);
+}
+@media (hover: hover) { .lit-toggle:hover { color: var(--basalt-text-primary); background: var(--basalt-state-hover); } }
+.lit-toggle:focus-visible { outline: 2px solid var(--basalt-border-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .lit-toggle { min-height: 44px; min-width: 44px; } }
+
+.lit-readout { display: flex; align-items: baseline; gap: var(--basalt-space-2); margin-top: var(--basalt-space-2); min-width: 0; }
+.lit-figure { font: 600 var(--d-figure) / 1 var(--basalt-font-family-sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lit-figure[data-empty] { color: var(--basalt-text-tertiary); }
+.lit-unit { color: var(--basalt-text-secondary); font: 500 var(--basalt-text-md-size) / 1 var(--basalt-font-family-sans); }
+.lit-context { margin: var(--basalt-space-2) 0 0; min-height: 1.25rem; color: var(--basalt-text-secondary); font: 400 var(--basalt-text-sm-size) / 1.25rem var(--basalt-font-family-sans); font-variant-numeric: tabular-nums; }
+.lit-context b { color: var(--basalt-text-primary); font-weight: 500; }
+
+.lit-plot { position: relative; margin-top: var(--basalt-space-5); min-width: 0; touch-action: pan-y; outline: none; border-radius: var(--basalt-radius-md); -webkit-tap-highlight-color: transparent; }
+.lit-plot:focus-visible { outline: 2px solid var(--basalt-border-focus); outline-offset: 6px; }
+.lit-plot svg { display: block; width: 100%; overflow: visible; }
+.lit-plot text { font: 400 12px / 1 var(--basalt-font-family-sans); fill: var(--basalt-text-tertiary); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.lit-plot text[data-on] { fill: var(--basalt-text-primary); }
+.lit-plot text.plan { fill: var(--basalt-text-secondary); }
+
+.lit-guide { stroke: var(--d-guide); stroke-width: 1; shape-rendering: crispEdges; }
+.lit-base { stroke: var(--basalt-border-hairline); stroke-width: 1; shape-rendering: crispEdges; }
+.lit-plan { stroke: var(--basalt-text-secondary); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; fill: none; }
+.lit-cut { stroke: var(--_surface, var(--basalt-surface-page)); stroke-width: 3; }
+.lit-cursor { stroke: var(--basalt-text-secondary); stroke-width: 1; shape-rendering: crispEdges; opacity: 0; transition: opacity var(--basalt-duration-fast) var(--basalt-ease-out); }
+[data-scrub] .lit-cursor { opacity: 0.55; }
+
+.lit-bar { transition: opacity var(--basalt-duration-base) var(--basalt-ease-out); transform-box: fill-box; transform-origin: 50% 100%; }
+.lit-cap { fill: var(--d-lit-cap); opacity: 0.9; }
+[data-scrub] .lit-bar:not([data-on]) { opacity: var(--d-dim); }
+.lit-ghost { fill: var(--d-ghost); stroke: var(--d-ghost-line); stroke-width: 1; stroke-dasharray: 2 4; stroke-linecap: round; }
+[data-scrub] .lit-ghost[data-on] { stroke-dasharray: none; stroke: var(--basalt-text-secondary); }
+
+.lit-line { fill: none; stroke: var(--d-lit-top); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lit-line[data-series="2"] { stroke: var(--d-ink-2); stroke-width: 1.5; }
+.lit-bridge { fill: none; stroke: var(--basalt-text-tertiary); stroke-width: 1.5; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+.lit-dot { fill: var(--basalt-text-tertiary); opacity: 0.6; }
+.lit-head-dot { fill: var(--d-lit-cap); stroke: var(--_surface, var(--basalt-surface-page)); stroke-width: 3; }
+.lit-halo { fill: var(--d-lit-top); opacity: 0.16; }
+.lit-band { fill: var(--d-ghost); }
+
+.lit-caption { margin: var(--basalt-space-5) 0 0; max-width: 40rem; color: var(--basalt-text-tertiary); font: 400 var(--basalt-text-sm-size) / 1.5 var(--basalt-font-family-sans); text-wrap: pretty; }
+.lit-table { margin-top: var(--basalt-space-5); }
+.lit-table table { width: 100%; }
+.lit-table td:not(:first-child), .lit-table th:not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* The entrance: once, when the figure is first seen. Marks rise from the ground; a line is drawn; under reduced motion, nothing moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .lit[data-armed] .lit-bar { transform: scaleY(0); }
+  .lit[data-armed] .lit-ghost, .lit[data-armed] .lit-fade { opacity: 0; }
+  .lit[data-in] .lit-bar { transform: none; transition: transform var(--d-rise) var(--d-ease) calc(var(--i) * var(--d-stagger)), opacity var(--basalt-duration-base) var(--basalt-ease-out); }
+  .lit[data-in] .lit-ghost, .lit[data-in] .lit-fade { opacity: 1; transition: opacity 500ms var(--basalt-ease-out) calc(var(--i, 12) * var(--d-stagger)); }
+  .lit[data-armed] .lit-draw { stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); }
+  .lit[data-in] .lit-draw { stroke-dashoffset: 0; transition: stroke-dashoffset var(--d-draw) var(--d-ease); }
+}
+
+@media (forced-colors: active) {
+  .lit-bar rect, .lit-line { fill: CanvasText; stroke: CanvasText; }
+  .lit-line { fill: none; }
+  .lit-ghost { stroke: GrayText; fill: none; }
+}

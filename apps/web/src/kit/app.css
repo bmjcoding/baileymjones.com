@@ -1,0 +1,7 @@
+/* What both rooms load up front: Geist, and the page rules the rooms don't set themselves. Basalt's tokens and components
+   (styles.css) and the kit's CSS load with the cockpit's specimen board, the only place that draws them (inst/Specimen.tsx). */
+@import "@srasyndicate/basalt/fonts.css";
+
+html { scrollbar-gutter: stable; }
+/* Smoothing is each room's own (grayscale in dark, the system's in light): set here without a layer, it would beat the cockpit's layered rule. */
+body { margin: 0; text-rendering: optimizeLegibility; }

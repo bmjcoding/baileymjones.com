@@ -1,0 +1,393 @@
+/* p9-run: Bailey M. Jones as a run. Its own sheet: no Basalt tokens, no Basalt components.
+   One face (Geist Mono), two inks and a faint one, hairlines, a drawn wall, and one colour. The colour is never decoration and
+   never on at rest: it appears only on something the visitor was refused, always beside the word or the number that says so. */
+
+/* p16-run: the whole of p9-run’s sheet, unchanged, inside one rule, so it applies only while the visitor is in the sandbox (the
+   cockpit has its own sheet, and both use the same class names). Keyframes cannot nest, so they sit outside. */
+
+@keyframes breathe { 0%, 44% { opacity: 1; } 54%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pass { 0% { translate: 0 0; } 45% { translate: var(--out, 7px 0); } 100% { translate: 0 0; } }
+@keyframes refuse { 0% { background: var(--no); } 100% { background: var(--ink); } }
+@keyframes tick { 0% { background: var(--ink); color: var(--bg); } 100% { background: none; } }
+@keyframes erase { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes print { from { visibility: hidden; } to { visibility: visible; } }
+
+:root[data-room="sandbox"] {
+  & {
+    color-scheme: dark;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bg: #0a0a0b;
+    --ink: #f1f1ed;      /* what he says, and what you did */
+    --dim: #a6a6a0;      /* what explains it */
+    --faint: #85857f;    /* labels, the machine's own voice */
+    --line: #29292c;     /* hairlines between blocks */
+    --rail: #66666b;     /* the tree, underlines, the wall's two faces */
+    --hatch: #47474c;    /* the wall's fill */
+    --plate-2: #232326;
+    --bar: #121214;
+    --bar-edge: #252528;
+    --bar-rim: #343438;
+    --bar-live: #6a6a70;
+    --shade: rgb(0 0 0 / 0.7);
+    --no: #ff5a26;       /* refused. Nothing else. */
+    --pad: clamp(20px, 5vw, 72px);
+    --fs: 16px;
+    --lh: 26px;
+    --open: 56px;        /* where the wall's one opening starts, from the top of the window */
+  }
+  &[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f4f4f0;
+    --ink: #0d0d0e;
+    --dim: #54544e;
+    --faint: #696963;
+    --line: #d6d6d0;
+    --rail: #888882;
+    --hatch: #a9a9a3;
+    --plate-2: #dcdcd6;
+    --bar: #fdfdfb;
+    --bar-edge: #d2d2cc;
+    --bar-rim: #d2d2cc;
+    --bar-live: #7c7c76;
+    --shade: rgb(20 20 16 / 0.14);
+    --no: #bf3000;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  & { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; scrollbar-color: var(--rail) transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; font: 400 var(--fs) / var(--lh) var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+  /* Grayscale smoothing in dark; light is left to the system, as Basalt sets it. */
+  &[data-theme="light"] body { -webkit-font-smoothing: auto; }
+  ::selection { background: var(--ink); color: var(--bg); }
+  p, ul, ol, h1, h2 { margin: 0; }
+  h2 { font: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip { position: fixed; left: var(--pad); top: 12px; z-index: 40; padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); text-decoration: none; transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .refused { color: var(--no); }
+  .nowrap { white-space: nowrap; }
+
+  /* ── The window: the sandbox, the wall, and what is beyond it ────────────────────────────────────────────────────────────── */
+
+  .run { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1640px; margin-inline: auto; padding-inline: var(--pad); }
+  .inside { min-width: 0; display: flex; flex-direction: column; min-height: 100svh; }
+  .wall, .rail { display: none; }
+
+  /* ── Inside: the scrollback ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+  .session { flex: 1 0 auto; container-type: inline-size; padding: 14px 0 calc(var(--dock-h, 130px) + var(--keyboard, 0px)); outline: none; }
+  .block { padding-bottom: 60px; }
+  .block + .block { border-top: 1px solid var(--line); }
+
+  /* The command stays in view while its output scrolls under it. */
+  .block-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 3ch; padding: 20px 0 16px; background: var(--bg); }
+  .block-title { display: flex; align-items: center; gap: 1ch; min-width: 0; font: 500 var(--fs) / var(--lh) var(--mono); color: var(--ink); }
+  .block-meta { flex: none; align-self: flex-start; display: flex; gap: 3ch; color: var(--faint); }
+  .chevron { flex: none; width: 0.6em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: square; stroke-linejoin: miter; }
+  .block-head .chevron { color: var(--faint); }
+  .block-cmd { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+  .block-title .you { flex: none; align-self: flex-start; margin: 8px 0.4ch 0 0; }
+
+  /* Who this is. The name is two lines and fills the measure: "Bailey M." is 4.91em wide. */
+  .name { margin-left: -0.045em; padding-top: 0.04em; font: 300 min(calc(100cqw / 4.95), 208px) / 0.94 var(--mono); letter-spacing: -0.03em; word-spacing: -0.22em; }
+  .name > span { display: block; white-space: nowrap; }
+  .lede { max-width: 100ch; font-size: 20px; line-height: 32px; text-wrap: balance; }
+  .lede-dim { color: var(--dim); }
+  .lede-role { margin-top: 34px; font-size: 22px; line-height: 34px; }
+  .lede-role + .lede { margin-top: 6px; }
+  .who { padding-bottom: 4px; }
+
+  /* Where the visitor is. The square is the visitor: the same block as the cursor in the prompt. */
+  .where { margin-top: 38px; max-width: 88ch; }
+  .you { display: inline-block; width: 10px; height: 10px; background: var(--ink); }
+  .where-how { color: var(--dim); text-wrap: pretty; }
+  .try { display: flex; align-items: baseline; gap: 3ch; margin-top: 18px; }
+
+  /* Tables: a label, a thing, what it is. The columns are shared by every row. */
+  .table { list-style: none; padding: 0; display: grid; column-gap: 4ch; row-gap: 8px; }
+  .table > li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; }
+  .table-3 { grid-template-columns: max-content max-content minmax(0, 1fr); }
+  .table-2 { grid-template-columns: max-content minmax(0, 1fr); }
+  .k { color: var(--faint); white-space: pre; }
+  .v { color: var(--ink); font-weight: 500; }
+  .d { color: var(--dim); text-wrap: pretty; max-width: 84ch; }
+  .d-ink { color: var(--ink); }
+  .line { display: block; }
+  .arg { color: var(--faint); }
+  .k-cmd { color: var(--ink); }
+  .k-host { color: var(--dim); }
+
+  /* work: a tree. The rails are drawn, not typed, so they meet exactly at any line height. */
+  .tree-root { color: var(--faint); padding-bottom: 2px; }
+  .tree { --row: 7px; list-style: none; padding: 0; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 4ch; }
+  .tree > li { position: relative; display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; padding: var(--row) 0 var(--row) 4ch; }
+  .tree > li::before { content: ""; position: absolute; left: calc(0.5ch - 0.5px); top: 0; bottom: 0; width: 1px; background: var(--rail); }
+  .tree > li:last-child::before { bottom: auto; height: calc(var(--row) + var(--lh) / 2 + 0.5px); }
+  .tree > li::after { content: ""; position: absolute; left: 0.5ch; top: calc(var(--row) + var(--lh) / 2 - 0.5px); width: 2.5ch; height: 1px; background: var(--rail); }
+  .tree-name { font-weight: 500; }
+  .tree-verb { color: var(--faint); }
+  .tree-line { color: var(--dim); text-wrap: pretty; }
+  .note { color: var(--dim); text-wrap: pretty; max-width: 92ch; }
+
+  /* One thing, set large: a project, the writing, the way to write to him. */
+  .title { margin-left: -0.04em; padding-top: 4px; font: 300 clamp(38px, 6.4cqw, 72px) / 1.04 var(--mono); letter-spacing: -0.035em; text-wrap: balance; }
+  .sheet .lede { margin-top: 16px; }
+  .sheet .table { margin-top: 32px; }
+  .says { display: grid; row-gap: 10px; justify-items: start; color: var(--ink); }
+  .says b { font-weight: 500; }
+  .raw { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .history { list-style: none; padding: 0; display: grid; row-gap: 6px; }
+  .history > li { display: flex; gap: 3ch; }
+  .help .table-2 { grid-template-columns: 22ch minmax(0, 1fr); }
+  .help-group + .help-group { margin-top: 30px; }
+  .help-title { margin-bottom: 10px; color: var(--faint); }
+  .help .legend { margin-top: 30px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 3ch; }
+  .legend span { display: inline-flex; align-items: center; gap: 2px; }
+  .legend kbd { margin-right: 4px; }
+  .legend kbd + kbd { margin-left: -2px; }
+  kbd { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 5px; background: var(--plate-2); color: var(--ink); font: 500 13px / 20px var(--mono); text-align: center; } /* Basalt's key chip height (size-kbd) */
+  @media (hover: none) { [data-kbd-hint] { display: none; } }
+
+  /* A line of the proxy's log: the machine's own voice, a size down. What happened is in ink; a refusal is in the one colour. */
+  .json { font-size: 14px; line-height: 24px; color: var(--faint); overflow-wrap: anywhere; }
+  .json b { display: inline-block; max-width: 100%; font-weight: 500; color: var(--ink); } /* a field moves to the next line whole */
+  .json[data-event="deny"] b { color: var(--no); }
+  .audit { list-style: none; padding: 0; display: grid; row-gap: 8px; }
+
+  /* The four lines. */
+  .rec { color: var(--ink); }
+  .rec-line { display: block; }
+  .rec-clause { display: inline-block; white-space: nowrap; }
+  .rec-k { color: var(--faint); }
+  .rec-big { margin-left: -0.02em; font: 300 clamp(17px, 3.15cqw, 26px) / 1.55 var(--mono); letter-spacing: -0.02em; }
+  .sofar { display: grid; row-gap: 14px; justify-items: start; }
+  .sofar-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 3ch; margin-top: 14px; }
+  .sofar-act .note { flex: 1 1 30ch; }
+  .btn { appearance: none; position: relative; height: 44px; margin: 0; padding: 0 20px; border: 1px solid var(--rail); border-radius: 8px; background: none; font: 500 16px / 1 var(--mono); color: var(--ink); cursor: pointer; }
+  @media (hover: hover) { .btn:hover { border-color: var(--ink); } }
+  .btn-solid { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  @media (hover: hover) { .btn-solid:hover { background: var(--dim); border-color: var(--dim); } }
+  /* Both labels take the same cell, so the button is as wide as the longer one and never moves. */
+  .btn-swap { display: grid; }
+  .btn-swap > span { grid-area: 1 / 1; }
+  .btn-swap > span:last-child, .btn-swap[data-on] > span:first-child { visibility: hidden; }
+  .btn-swap[data-on] > span:last-child { visibility: visible; }
+
+  /* Things you can press in the output: a command (runs here) or a way out (leaves by a listed host, and says so with an arrow). */
+  .cmd, button.ext { appearance: none; margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--ink); text-align: start; cursor: pointer; user-select: text; }
+  .cmd, .ext { position: relative; border-radius: 3px; text-decoration: underline; text-decoration-color: var(--rail); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .ext { color: inherit; overflow-wrap: anywhere; }
+  @media (hover: hover) { .cmd:hover, .ext:hover { text-decoration-color: var(--ink); } }
+  .arrow { display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.7ch; fill: none; stroke: var(--faint); stroke-width: 1.15; stroke-linecap: square; stroke-linejoin: miter; }
+  @media (hover: hover) { .ext:hover .arrow { stroke: var(--ink); } }
+  .title .ext { text-decoration-thickness: 0.022em; text-underline-offset: 0.17em; }
+  .title .arrow { width: 0.5em; height: 0.5em; margin-left: 0.3ch; stroke-width: 0.7; }
+  .cmds { display: inline-flex; flex-wrap: wrap; gap: 4px 2.5ch; }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 4ch; padding: 22px 0 40px; border-top: 1px solid var(--line); font-size: 14px; line-height: 24px; color: var(--faint); }
+  .foot .cmd { color: var(--dim); }
+  .foot p:last-child { margin-left: auto; }
+
+  @media (pointer: coarse) {
+    /* A finger gets 44px on every command and link; the rows open up so the targets never overlap. */
+    .cmd::before, .ext::before { content: ""; position: absolute; inset: -10px -6px; }
+    a.ext::before { inset-block: -13px; }
+    .table { row-gap: 18px; }
+    .tree { --row: 9px; }
+    .cmds { gap: 18px 3ch; }
+    .history { row-gap: 18px; }
+    .foot { row-gap: 18px; }
+  }
+
+  /* ── The dock: the prompt. It is inside the sandbox, so it stops at the wall. ────────────────────────────────────────────── */
+
+  .dock { position: fixed; left: 0; right: 0; bottom: var(--keyboard, 0px); z-index: 10; padding: 0 max(8px, calc(var(--pad) - 24px)) env(safe-area-inset-bottom, 0px); background: var(--bg); }
+  .dock-row { display: flex; align-items: center; gap: 4ch; min-height: 64px; padding-inline: 23px; border: 1px solid var(--bar-edge); border-top-color: var(--bar-rim); border-radius: 14px; background: var(--bar); box-shadow: 0 -18px 28px -14px var(--shade); }
+  .dock-row:has(input:focus) { border-color: var(--bar-live); }
+  .prompt { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 1ch; height: 44px; cursor: text; }
+  .host { color: var(--faint); }
+  .prompt .chevron { color: var(--faint); }
+  .prompt[data-focused] .chevron { color: var(--ink); }
+  .field { position: relative; flex: 1 1 auto; min-width: 0; height: 44px; overflow: hidden; font: 400 16px / 44px var(--mono); letter-spacing: 0; }
+  .field input { appearance: none; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; font: inherit; letter-spacing: 0; color: var(--ink); caret-color: transparent; }
+  .field input:disabled { opacity: 1; -webkit-text-fill-color: var(--ink); }
+  .ghost, .hint, .cursor { position: absolute; top: 0; pointer-events: none; white-space: pre; user-select: none; }
+  .ghost { left: calc(var(--len) * 1ch - var(--scroll)); color: var(--faint); }
+  .hint { left: 2ch; color: var(--faint); }
+  .ghost kbd { margin-left: 2ch; vertical-align: 1px; color: var(--dim); }
+  .hint .narrow { display: none; }
+  /* The cursor is the visitor: a block of ink the width of one letter. Hollow while the prompt is not focused; it holds still while
+     you type and for a beat after, then breathes nine times and rests. */
+  .cursor { left: calc(var(--at) * 1ch - var(--scroll)); top: 11px; width: 1ch; height: 22px; line-height: 22px; text-align: center; color: transparent; box-shadow: inset 0 0 0 1px var(--faint); }
+  .prompt[data-focused] .cursor { background: var(--ink); color: var(--bg); box-shadow: none; animation: breathe 1.15s linear 0.55s 9; }
+  .keys { flex: none; display: flex; gap: 2px; margin-right: -9px; }
+  .key { appearance: none; height: 36px; margin: 0; padding: 0 1.4ch; border: 0; border-radius: 8px; background: none; font: 400 16px / 1 var(--mono); color: var(--dim); cursor: pointer; }
+  @media (hover: hover) { .key:hover { background: var(--plate-2); color: var(--ink); } }
+
+  /* The wall, lying under the prompt where the window is too narrow to stand it up. Beyond it, one line: the count so far. */
+  .hwall { display: flex; height: 9px; margin: 14px 12px 0; }
+  .hwall-seg { position: relative; flex: 0 0 34px; border-block: 1px solid var(--rail); border-inline-end: 1px solid var(--rail); }
+  .hwall-rest { flex: 1 1 auto; border-inline: 1px solid var(--rail); border-inline-end: 0; }
+  .hwall-seg::before, .wall-seg::before { content: ""; position: absolute; inset: 0; background: var(--hatch); -webkit-mask: var(--hatching); mask: var(--hatching); }
+  .hwall-gap { position: relative; flex: 0 0 21px; }
+  .hwall .bar { left: 6px; top: -10px; width: 9px; height: 25px; }
+  .strip-btn { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 2ch; width: 100%; height: 44px; margin: 0; padding: 0 12px; border: 0; background: none; font: 400 13px / 1 var(--mono); color: var(--dim); cursor: pointer; }
+  .strip-n { display: flex; gap: 2ch; min-width: 0; white-space: nowrap; }
+  .strip-go { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rail); text-underline-offset: 0.3em; }
+
+  /* The proxy, seated in the opening: a bar of ink. It slides out and back when it lets something through, and takes the one
+     colour for a moment when it does not. */
+  & { --hatching: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 7 7-1M-1 1 1-1M5 7 7 5' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); }
+  .bar { position: absolute; background: var(--ink); }
+  .bar[data-event="accept"] { animation: pass 300ms cubic-bezier(0.16, 1, 0.3, 1); } /* duration-slower, ease-out */
+  .bar[data-event="deny"] { animation: refuse 1500ms step-end; }
+  .hwall .bar { --out: 0 7px; }
+
+  /* ── Wide: the wall stands, and what is beyond it hangs from the one opening ─────────────────────────────────────────────── */
+
+  @media (min-width: 1180px) {
+    .run { grid-template-columns: minmax(0, 1fr) 9px 368px; column-gap: 40px; }
+    .session { padding-bottom: 0; }
+    .block[data-narrow] { display: none; }
+    .block[data-narrow] + .block { border-top: 0; }
+    .dock { position: sticky; left: auto; right: auto; bottom: 0; margin-inline: -24px; padding: 0 0 18px; }
+    .strip { display: none; }
+
+    .wall { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: 100svh; }
+    .wall-seg { position: relative; border-inline: 1px solid var(--rail); }
+    .wall-top { flex: 0 0 var(--open); border-bottom: 1px solid var(--rail); }
+    .wall-gap { position: relative; flex: 0 0 21px; }
+    .wall-rest { flex: 1 1 auto; border-top: 1px solid var(--rail); }
+    /* The bar: 10 inside, 9 through the wall, 6 beyond it. */
+    .wall .bar { left: -10px; top: 6px; width: 25px; height: 9px; }
+    .bridge { position: absolute; left: 15px; top: 10px; width: 38.5px; height: 1px; background: var(--rail); }
+
+    .rail { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; row-gap: 30px; height: 100svh; padding: 26px 0 26px; font-size: 13px; line-height: 22px; color: var(--dim); }
+    .rail-label { color: var(--faint); margin-bottom: 4px; }
+    .way > .rail-label { margin-bottom: 6px; }
+
+    /* The list: a tree whose root is the proxy, on the line that comes through the wall. */
+    .way-root { position: relative; display: flex; align-items: baseline; gap: 2ch; height: 25px; padding-left: 28px; line-height: 25px; }
+    .way-root::before { content: ""; position: absolute; left: 3.5px; top: 12.5px; bottom: 0; width: 1px; background: var(--rail); }
+    .way-name { color: var(--ink); font-weight: 500; }
+    .way-what { color: var(--faint); }
+    .way-tree { list-style: none; padding: 0; }
+    .way-tree > li { position: relative; display: flex; align-items: baseline; gap: 2ch; height: 26px; padding-left: 28px; line-height: 26px; }
+    .way-tree > li::before { content: ""; position: absolute; left: 3.5px; top: 0; bottom: 0; width: 1px; background: var(--rail); }
+    .way-tree > li:last-child::before { bottom: auto; height: 13.5px; }
+    .way-tree > li::after { content: ""; position: absolute; left: 4px; top: 13px; width: 17px; height: 1px; background: var(--rail); }
+    .way-host { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 3px; background: none; font: inherit; color: var(--dim); text-decoration: none; cursor: pointer; }
+    .way-tree > li[data-hot] .way-host { color: var(--ink); }
+    @media (hover: hover) { .way-host:hover { color: var(--ink); } }
+    .way-tree > li[data-hot]::after { background: var(--ink); }
+    .way-key { color: var(--faint); }
+    .n { margin-left: auto; min-width: 2ch; text-align: right; color: var(--faint); font-variant-numeric: tabular-nums; }
+    .n:not([data-n="0"]) { color: var(--ink); animation: tick 200ms step-end; /* duration-slow */ }
+    .way-tree > li[data-hot] .n { color: var(--ink); }
+    .way-else { display: flex; align-items: baseline; justify-content: space-between; height: 26px; margin-top: 4px; padding-left: 28px; line-height: 26px; color: var(--faint); }
+    .way-no { display: flex; gap: 1ch; }
+    .way-no:not([data-n="0"]), .way-no:not([data-n="0"]) .n { color: var(--no); }
+    .way-no .n { margin-left: 0; }
+    .way-no:not([data-n="0"]) .n { animation: none; }
+
+    .written { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+    .log { flex: 1 1 0; min-height: 0; overflow: hidden; list-style: none; padding: 0; }
+    .log > li { display: grid; grid-template-columns: 2ch 6ch minmax(0, 1fr) auto; column-gap: 1.5ch; height: 22px; white-space: nowrap; color: var(--faint); }
+    .log > li[data-kind="read"] { color: var(--dim); }
+    .log > li[data-kind="accept"] { color: var(--ink); }
+    .log > li[data-kind="deny"] { color: var(--no); }
+    .log-id { text-align: right; }
+    .log-what { overflow: hidden; text-overflow: ellipsis; }
+    .rec-rail { font-size: 13px; line-height: 22px; }
+
+    /* The run ending. Frozen: the agent has exited, and what is inside goes quiet. Gone: only the wall's outline and the record are left. */
+    .run[data-phase="gone"] .inside, .run[data-phase="gone"] .way, .run[data-phase="gone"] .written, .run[data-phase="gone"] .bridge, .run[data-phase="gone"] .bar { visibility: hidden; }
+    .run[data-phase="gone"] .wall-seg { border-inline-style: dashed; }
+    .run[data-phase="gone"] .wall-top { border-bottom-style: dashed; }
+    .run[data-phase="gone"] .wall-rest { border-top-style: dashed; }
+    .run[data-phase="gone"] .wall-seg::before { display: none; }
+  }
+  @media (min-width: 1180px) and (pointer: coarse) {
+    .way-tree > li { height: 44px; line-height: 44px; }
+    .way-tree > li:last-child::before { height: 22.5px; }
+    .way-tree > li::after { top: 22px; }
+  }
+  /* Frozen: the agent has exited, and everything inside goes quiet at once. */
+  .run[data-phase="frozen"] .inside, .run[data-phase="wiping"] .inside { opacity: 0.5; }
+  .run:not([data-phase="running"]) :is(.key, .strip-btn, .host) { color: var(--faint); cursor: default; }
+
+  /* Unprinting: what was printed goes, from the last line up, a row at a time. */
+  .eraser { position: fixed; left: 0; top: 0; bottom: 0; width: var(--inside-w, 100vw); z-index: 9; background: var(--bg); animation: erase 600ms /* duration-figure */ steps(14, jump-none) both; }
+  .eraser[data-what="all"] { z-index: 30; }
+
+  /* ── After the run: the record ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+  .ended { container-type: inline-size; max-width: 1640px; min-height: 100svh; margin-inline: auto; padding: clamp(48px, 9vh, 120px) var(--pad) 56px; outline: none; }
+  .ended-lead { color: var(--dim); }
+  .rec-final { margin: 30px 0 0 -0.03em; font: 300 clamp(18px, 3.3cqw, 46px) / 1.36 var(--mono); letter-spacing: -0.03em; }
+  .rec-final .rec-line { animation: print 1ms step-end both; }
+  .rec-final .rec-line:nth-child(2) { animation-delay: 110ms; }
+  .rec-final .rec-line:nth-child(3) { animation-delay: 220ms; }
+  .rec-final .rec-line:nth-child(4) { animation-delay: 330ms; }
+  .ended-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 44px; }
+  .ended-detail { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 8ch; row-gap: 36px; margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--line); font-size: 14px; line-height: 24px; }
+  .ended-detail h2 { margin-bottom: 10px; color: var(--faint); }
+  .ended-detail .note { font-size: 14px; }
+  .plain { list-style: none; padding: 0; }
+  .hosts > li { display: flex; gap: 3ch; justify-content: space-between; }
+  .hosts-n { display: flex; gap: 2ch; color: var(--dim); white-space: nowrap; }
+  .hosts-n .refused { color: var(--no); }
+  .ended-note { margin-top: 44px; max-width: 96ch; font-size: 14px; line-height: 24px; color: var(--faint); }
+
+  /* ── Narrow: a phone ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+  @container (width < 700px) {
+    .lede, .lede-role { font-size: 17px; line-height: 28px; }
+    .lede-role { margin-top: 24px; }
+    .lede-role + .lede { margin-top: 10px; }
+    .where { margin-top: 28px; }
+    .try { flex-direction: column; gap: 10px; }
+    .block { padding-bottom: 44px; }
+    .table { column-gap: 2ch; }
+    .table-3 { grid-template-columns: max-content minmax(0, 1fr); row-gap: 16px; }
+    .table-3 .d { grid-column: 2; }
+    .list, .sheet .table-2 { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+    .tree { grid-template-columns: minmax(0, 1fr); }
+    .tree-verb { display: none; }
+    .help .table { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+    .foot p:last-child { margin-left: 0; }
+    .ended-detail { grid-template-columns: minmax(0, 1fr); }
+    .hosts > li { flex-direction: column; gap: 0; }
+  }
+  @media (width < 760px) {
+    & { --fs: 15px; --lh: 24px; }
+    .dock-row { min-height: 0; padding: 2px 12px; border-radius: 16px; }
+    .keys { display: none; }
+    .host { display: none; }
+    .prompt, .field { height: 48px; }
+    .field { line-height: 48px; }
+    .cursor { top: 13px; }
+    .hint .wide { display: none; }
+    .hint .narrow { display: inline; }
+    .ended { padding-top: 48px; }
+    .ended-act .btn { flex: 1 1 auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prompt[data-focused] .cursor, .bar[data-event], .n:not([data-n="0"]), .rec-final .rec-line, .eraser { animation: none; }
+  }
+  @media (forced-colors: active) {
+    .cursor, .prompt[data-focused] .cursor { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
+    .tree > li::before, .tree > li::after { background: CanvasText; }
+    .wall, .hwall, .bridge { display: none; } /* drawn art is not drawn in forced colours; the list and the counts are text and stay */
+  }
+
+  /* Nothing is pinned under 480 tall (a phone held sideways is about 390): the prompt sits after the session, in the flow. */
+  @media (max-height: 479px) {
+    .dock { position: static; }
+    .session { padding-bottom: 14px; }
+  }
+
+}
