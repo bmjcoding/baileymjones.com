@@ -1,30 +1,26 @@
 # baileymjones.com
 
-Bailey M. Jones's personal site: a sandbox front page and a cockpit, built on the Basalt design system.
+Personal site and interactive cockpit for Bailey M. Jones, built on the MIT-licensed Basalt design system, plus the public Terraform definitions for `baileymjones.com` and `demo.baileymjones.com`.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `apps/web/` | The site: React, built with Vite. `src/` is the approved prototype from Basalt's design rounds (`apps/p17-w`: the site `p16-run` with the front page `p9-run`, the cockpit `p17-deck`, and the reviewed wording). |
-| `apps/web/src/kit/` | The prototype kit it uses: the lit charts, the sky, the shared app styles, and synthetic sample data. |
-| `apps/web/src/brand/` | The one brand file the page shows: SRA Syndicate's mark. |
-| `apps/web/vendor/` | Basalt, vendored as packed tarballs (Basalt isn't published). `SOURCE` says which Basalt commit. |
-| `apps/web/review/` | The prototype's browser checks, screenshot driver and before-and-after script, still pointing at Basalt's prototype server. Rewire them to this app before relying on them. |
+| `web/` | The React + Vite personal site, sandbox front page, cockpit, and Edge `/api/*` read-only relay. |
+| `infra/baileymjones-com/` | VCS-driven HCP Terraform root (`web-baileymjones-com`) managing Cloudflare DNS and Vercel project/domain config for `baileymjones.com`. |
+| `infra/demo-baileymjones-com/` | VCS-driven HCP Terraform root (`web-demo-baileymjones-com`) managing Cloudflare DNS-only CNAME, Vercel project/WAF/BotID config (pointing at `bmjcoding/cimip`), and the `us-east-2` Supabase Postgres project for `demo.baileymjones.com`. |
 
-## Run it
+## Local Development
 
 ```sh
-cd apps/web
+cd web
 npm install
-npm run dev        # http://localhost:5173, with the /api relay for the cockpit's live panes
-npm run build      # static output in dist/
+npm run dev        # http://localhost:5173 (includes /api/* read-only relay)
 npm run typecheck
+npm run lint:basalt
+npm run build      # static output in dist/
 ```
 
-The cockpit's live panes read `/api/…`, a read-only relay to an exact list of public sources: his GitHub profile, repositories
-and public activity, the Stoic Technologist feed, and the weather in Dallas-Fort Worth. The dev and preview servers serve it
-(`vite.config.ts`). The deployed site needs the same relay as a serverless function; until then, the live panes say their
-sources didn't answer and draw nothing in their place.
+## Infrastructure
 
-The 2020 static site this replaces is in the git history.
+Both roots under `infra/` are VCS-driven HCP Terraform workspaces (`auto_apply = false`, `allow_destroy_plan = false`). Provider credentials and account/organization identifiers are injected via a sensitive HCP Terraform Variable Set — no secrets or org IDs are committed to this repository.
