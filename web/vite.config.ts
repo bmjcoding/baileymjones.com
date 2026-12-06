@@ -1,6 +1,6 @@
-// The personal site: the approved prototype from Basalt's design rounds (apps/p17-w, DECISIONS 194 and 196), built with Vite.
-// "kit/…" and "brand/…" resolve to src/kit and src/brand, as they did under Basalt's prototype server.
-// In development the server also answers /api/…: the read-only relay the cockpit's live panes use, ported from that prototype server.
+// Personal site built with Vite + Basalt.
+// "kit/…" and "brand/…" resolve to src/kit and src/brand.
+// In development and preview, the server also serves /api/…: the read-only relay for the cockpit's live panes.
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { defineConfig, type Plugin } from "vite";
@@ -40,5 +40,6 @@ const relay = (): Plugin => {
 export default defineConfig({
   plugins: [react(), relay()],
   resolve: { alias: { kit: path.join(src, "kit"), brand: path.join(src, "brand") } },
-  build: { target: "es2022" },
+  // Vite 8's default lightningcss minifier rejects Basalt's ::picker(select):not(:popover-open).
+  build: { target: "es2022", cssMinify: false },
 });
