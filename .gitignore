@@ -5,3 +5,6 @@ dist/
 
 # Review pages, shots and scratch for side-by-side checks
 .review/
+.terraform/
+*.tfstate
+*.tfstate.*
