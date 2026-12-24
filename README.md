@@ -19,7 +19,7 @@ The cockpit fetches its live data through one same-origin relay, `/api/*`, so th
 
 Every relay request shows up in the cockpit's session log and opens its own record. A refusal counts in the visit's record like any other denied egress. The `PUBLIC` switches in `web/src/App.tsx` control what the page shows; `web/src/public.ts` documents them. Note that they hide data on the page but don't change what the relay will answer.
 
-The relay is defined twice with the same allowlist: `web/api/relay.ts` is the deployed Edge function, and `web/vite.config.ts` serves it for `npm run dev` and `npm run preview`.
+The allowlist is one tested file, `web/relay.ts`. `web/api/relay.ts` serves it as an Edge function, and `web/vite.config.ts` serves it in development. Weather data is from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
 ## Run it
 
