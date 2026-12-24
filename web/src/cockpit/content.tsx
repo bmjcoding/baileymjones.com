@@ -82,8 +82,8 @@ export const ITEMS: Item[] = [
       ["what it is", "A design system."],
       ["how", "Monochrome, set in Geist: tokens and React components."],
       ["state", "In use: the sites for Blacksand and SRA Syndicate are built on it."],
+      ["where", { href: "https://github.com/srasyndicate/basalt", text: "github.com/srasyndicate/basalt" }],
     ],
-    repo: "basalt",
   },
   {
     id: "castle-nutrition", group: "work", name: "Castle Nutrition", part: "builds", state: "Jan 2027",
