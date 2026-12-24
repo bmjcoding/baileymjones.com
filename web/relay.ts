@@ -1,6 +1,6 @@
 // The relay's whole allowlist: each request the cockpit makes, matched on its exact path and query. Anything else is refused and
 // never fetched, so the relay can't be pointed at other GitHub paths (archives included) or made to miss its cache with made-up
-// queries. Used by api/[...path].ts in production and vite.config.ts in development.
+// queries. Used by api/relay.ts in production and vite.config.ts in development.
 const GITHUB = "https://api.github.com";
 const REPO = /^\/api\/github\/repos\/bmjcoding\/((?!\.{1,2}\/)[\w.-]{1,100})\/(commits\?per_page=10|languages)$/;
 const FIXED = new Map([

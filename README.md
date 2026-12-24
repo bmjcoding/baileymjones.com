@@ -19,7 +19,7 @@ The cockpit fetches its live data through one same-origin relay, `/api/*`, so th
 
 Every relay request shows up in the cockpit's session log and opens its own record. A refusal counts in the visit's record like any other denied egress. The `PUBLIC` switches in `web/src/App.tsx` control what the page shows; `web/src/public.ts` documents them. Note that they hide data on the page but don't change what the relay will answer.
 
-The relay is defined twice with the same allowlist: `web/api/[...path].ts` is the deployed Edge function, and `web/vite.config.ts` serves it for `npm run dev` and `npm run preview`.
+The relay is defined twice with the same allowlist: `web/api/relay.ts` is the deployed Edge function, and `web/vite.config.ts` serves it for `npm run dev` and `npm run preview`.
 
 ## Run it
 
@@ -45,7 +45,7 @@ npm run preview      # serve the build, with the relay
 | `web/src/cockpit/` | The cockpit: view state and URL hash (`state.ts`), relay client and parsers (`live.ts`), panes, the plain page, and one instrument per piece of work (`inst/`). |
 | `web/src/kit/` | A small chart component, and the synthetic data it draws. |
 | `web/src/*.css`, `web/src/cockpit/*.css` | One stylesheet per room, each scoped by `[data-room]`. |
-| `web/api/[...path].ts` | The read-only relay, as an Edge function. |
+| `web/api/relay.ts` | The read-only relay, as an Edge function. |
 | `web/vendor/` | Vendored tarballs of the Basalt design system (`@srasyndicate/basalt`, `@srasyndicate/basalt-tokens`). |
 
 ## License

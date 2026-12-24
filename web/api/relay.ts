@@ -1,5 +1,7 @@
 // Read-only relay for the cockpit's live panes (Vercel Edge Function). It holds no credentials and makes only the unauthenticated
-// GETs listed in relay.ts. Everything else gets 403 and is never fetched.
+// GETs listed in ../relay.ts. Everything else gets 403 and is never fetched. vercel.json sends every /api/ path here, and the request
+// keeps the address the page asked for. (A catch-all file name would not do: Vercel matches it one segment deep here, and adds the
+// segment to the query.)
 import { relay, targetFor } from "../relay.ts";
 
 export const config = { runtime: "edge" };

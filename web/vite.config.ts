@@ -1,5 +1,5 @@
 // "kit/…" and "brand/…" resolve to src/kit and src/brand. In development and preview, the server also serves /api/… through
-// relay.ts, the allowlist api/[...path].ts uses in production.
+// relay.ts, the allowlist api/relay.ts uses in production.
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { defineConfig, type Plugin } from "vite";
