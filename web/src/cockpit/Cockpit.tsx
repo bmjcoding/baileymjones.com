@@ -35,9 +35,9 @@ import { interpret, RunInst, type Turn } from "./inst/Run";
 import { Week } from "./inst/Week";
 import {
   ago, agoShort, ask as askRelay, BASE, commitsOf, type Data, day, digest, EMPTY, EVERY, type Fetch, guessHost, langsOf, plural, readCommits,
-  readEvents, readFeed, readLangs, readRepos, readWeather, relayPath, type Repo, type SourceDef, type Src,
+  readEvents, readLangs, readRepos, readWeather, relayPath, type Repo, type SourceDef, type Src,
 } from "./live";
-import { Activity, DayLine, FetchRecord, health, K, Plot, Posts, RepoRecord, SourcesRecord, SourcesShort, Tap, TapMark, tapState, Wait, WireText } from "./panes";
+import { Activity, DayLine, FetchRecord, health, K, Plot, RepoRecord, SourcesRecord, SourcesShort, Tap, TapMark, tapState, Wait, WireText } from "./panes";
 import { Plain } from "./Plain";
 import { base, DAYS, describe, fromHash, type Layout, layoutOf, LAYOUTS, type LogFilter, LOGS, type Pane, phaseAt, same, type Theme, toHash, type View, WEEKS } from "./state";
 
@@ -225,14 +225,13 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
   const hidden = (name: string) => pub.hide.includes(name.toLowerCase());
   /** Whether a source may be asked for and drawn, by the PUBLIC settings. */
   const enabled = (key: string) =>
-    key === "repos" ? pub.show.repos : key === "feed" ? pub.show.posts
+    key === "repos" ? pub.show.repos
       : key.startsWith("commits:") ? pub.show.repos && !hidden(key.slice(8)) : key.startsWith("langs:") ? pub.show.repos && !hidden(key.slice(6))
         : key === "events" || key === "weather";
-  const defs = React.useMemo(() => BASE.filter((d) => (d.key === "repos" ? pub.show.repos : d.key === "feed" ? pub.show.posts : true)), [pub]);
+  const defs = React.useMemo(() => BASE.filter((d) => (d.key === "repos" ? pub.show.repos : true)), [pub]);
 
   // Everything the list can hold: what is written, then what GitHub returned.
   const repos = pub.show.repos ? data.repos : null;
-  const posts = pub.show.posts ? data.posts : null;
   const all: Item[] = React.useMemo(() => (repos ? [...ITEMS, ...repos.map((r) => repoItem(r, now))] : ITEMS), [repos, Math.floor(now / 3600000)]); // eslint-disable-line react-hooks/exhaustive-deps
   const fetchOf = (n: number) => fetchesRef.current.find((f) => f.n === n);
   const special = (id: string) => id === "sources" || id.startsWith("req:");
@@ -332,13 +331,13 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
           // A source the PUBLIC settings switch off is never read, even when a visitor asks for it by hand: only its size is said.
           got = !use ? null : k === "repos" ? readRepos(a.text).filter((r) => !hidden(r.name))
             : k === "events" ? readEvents(a.text).filter((e) => (e.own ? pub.show.repos && !hidden(e.repo) : pub.show.othersRepos))
-              : k === "feed" ? readFeed(a.text) : k === "weather" ? readWeather(a.text)
+              : k === "weather" ? readWeather(a.text)
                 : k.startsWith("commits:") ? readCommits(a.text) : k.startsWith("langs:") ? readLangs(a.text) : null;
           note = digest(got === null ? "" : k, got, a.type, a.bytes);
         } catch { outcome = "error"; why = "the answer could not be read"; }
       } else if (a.text) body = a.text.slice(0, 480);
       if (outcome === "accept" && got !== null) {
-        setData((d) => (k === "repos" ? { ...d, repos: got as Data["repos"] } : k === "events" ? { ...d, events: got as Data["events"] } : k === "feed" ? { ...d, posts: got as Data["posts"] }
+        setData((d) => (k === "repos" ? { ...d, repos: got as Data["repos"] } : k === "events" ? { ...d, events: got as Data["events"] }
           : k === "weather" ? { ...d, weather: got as Data["weather"] } : k.startsWith("commits:") ? { ...d, commits: { ...d.commits, [k.slice(8)]: got as Data["commits"][string] } }
             : { ...d, langs: { ...d.langs, [k.slice(6)]: got as Data["langs"][string] } }));
       }
@@ -651,7 +650,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
     if (!t) return undefined;
     return all.find((i) => i.id === t) ?? all.find((i) => i.name.toLowerCase().replace(/\s+/g, "-") === t)
       ?? all.find((i) => i.id.startsWith(t) || i.name.toLowerCase().startsWith(raw))
-      ?? (t === "stoic" || t === "substack" ? byId("writing") : t === "sra" ? byId("sra-syndicate") : t === "castle" ? byId("castle-nutrition") : t === "home" ? byId("now") : t === "activity" ? by("activity") : undefined);
+      ?? (t === "stoic" ? byId("writing") : t === "sra" ? byId("sra-syndicate") : t === "castle" ? byId("castle-nutrition") : t === "home" ? byId("now") : t === "activity" ? by("activity") : undefined);
   };
   const COMMANDS: Command[] = [
     { name: "open", args: "<anything>", opts: () => all.map((i) => (i.group === "code" ? i.name.toLowerCase() : i.id)), hint: "Open something by name.", go: (a) => { const it = findItem(a.join(" ")); if (it) open(it.id); else say(`Nothing called “${a.join(" ")}”.`, true); } },
@@ -968,7 +967,6 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
 
   const wx = data.weather;
   const wxState = tapState(src.weather, !!wx);
-  const postsNode = pub.show.posts ? <Posts posts={posts} src={src.feed} now={now} onLeave={leave} onRetry={refresh} onSource={() => openSource("feed")} /> : undefined;
   const hs = health(defs, src, data);
   const hsText = hs.state === "ok" ? <>{hs.ok} of {hs.n} sources answered <span className="tnum">{stamp(new Date(hs.at))}</span></>
     : hs.down ? <>{hs.down} of {hs.n} sources unreachable{hs.stale ? `, ${hs.stale} stale` : ""}</>
@@ -976,19 +974,12 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
       : <>asking {hs.n} sources</>;
 
   // ── The first screen: name and role, "now", and one table of everything that opens. Live lines sit beside what they
-  //    describe: last push and activity under "now", the latest essay under writing, public repositories after the work. ──
+  //    describe: last push and activity under "now", public repositories after the work. ──
   const lastCommits = newest && pub.show.commitMessages ? data.commits[newest.name] : undefined;
   const lastCommit = lastCommits?.find((c) => c.own) ?? lastCommits?.[0];
-  const post = posts?.[0];
-  const feedState = tapState(src.feed, !!posts);
   const rowCls = (id: string, kind: string) => `hrow ${kind}` + (column && cur === id ? " cur" : "") + (q && !match.has(id) ? " off" : "") + (marked.includes(id) ? " marked" : "");
   /** What sits under a row's own line: its instrument's state once opened, or what the live sources say about it. */
   const under = (i: Item): React.ReactNode => {
-    if (i.id === "writing") {
-      if (!pub.show.posts) return null;
-      if (!posts) return <span className="faint">{feedState === "down" ? "Substack is unreachable right now." : "Asking Substack."}</span>;
-      return post ? <><span className="lb">last essay</span><Ext href={post.href} text={post.title} onLeave={leave} /><span className="faint when">{day(post.at, now)}</span></> : <span className="faint">Nothing public yet.</span>;
-    }
     if (i.id === "contact") return LINKS.map((l) => <Ext key={l.key} href={l.href} text={l.label} onLeave={(_, href) => leave(l.text, href)} />);
     const t = live(i);
     if (t !== i.line) return <span className="faint">{t}</span>;
@@ -1139,7 +1130,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
           : item.id === "now" ? brief
             : item.group === "code" ? (repo ? <RepoRecord repo={repo} data={data} src={src} now={now} pub={pub} onLeave={leave} onRetry={refresh} onSource={openSource} />
               : <div className="rec"><p className="dh">{item.name}</p><p className="wait">{!pub.show.repos || repos ? "Not among his public repositories." : reposState === "down" ? "GitHub is unreachable right now." : "Asking GitHub."}</p></div>)
-              : item.id === "writing" ? <Reader face={v.face} size={v.size} set={(p) => commit((x) => ({ ...x, ...p }))} onLeave={leave} posts={postsNode} />
+              : item.id === "writing" ? <Reader face={v.face} size={v.size} set={(p) => commit((x) => ({ ...x, ...p }))} onLeave={leave} />
                 : (
                   <Record item={item} marked={marked} repos={repos} src={src} now={now} hidden={hidden} countable={!pub.hide.length} onLeave={leave} onMark={() => toggleMark(item.id)} onCompare={compareWith} onSource={openSource} inst={INST[item.id]}>
                     {item.id === "blacksand" && <RunInst id={bridge.id} entries={bridge.entries} turns={turns} hist={rhist} ask={ask} end={bridge.end} inputRef={runInput} />}
@@ -1159,7 +1150,7 @@ export function Cockpit({ bridge }: { bridge: Bridge }) {
   return (
     <div className="ck" hidden={!bridge.active} ref={rootRef} onClickCapture={frozen} onKeyDownCapture={frozen} onInputCapture={frozen}>
       <span ref={probe} className="probe" aria-hidden="true">0000000000</span>
-      {plain && <Plain now={now} data={{ ...data, repos, posts }} src={src} pub={pub} onBack={closePlain} onMail={() => { mailSent(""); window.location.href = sealedAddress(); }} />}
+      {plain && <Plain now={now} data={{ ...data, repos }} src={src} pub={pub} onBack={closePlain} onMail={() => { mailSent(""); window.location.href = sealedAddress(); }} />}
       <div className={cls} style={style} onKeyDown={onKey} hidden={plain}>
         {/* Header: back to the sandbox, where you are, the layout, the plain page and help. */}
         <header className="top">

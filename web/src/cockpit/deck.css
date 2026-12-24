@@ -330,7 +330,7 @@
   /* ── The first screen ───────────────────────────────────────────────────────────────────────────────────────────────────────────
      Who he is leads, at three times the cell. Beside it, what is happening now. Under both, one table of everything that
      opens, grouped by what the things are; the group's name hangs in the margin. A row that opens ends in what it opens into
-     and a chevron; a link that leaves has an arrow; nothing else can be pressed. What the wire fetched carries the source's
+  /* ── What the wire fills in a record: a repository, a request, the sources ─────────────────────────────────────────── */
      mark and the time it answered, once per block. */
   .brief { max-width: none; }
   /* The band keeps its height whatever the wire has or has not said yet, so the table under it never moves. */
@@ -390,7 +390,6 @@
   /* Under a row's own line, a step smaller: what the wire knows about it, or the state its instrument was left in. */
   .tell .un { display: flex; align-items: baseline; gap: 2ch; min-width: 0; color: var(--faint); font-size: calc(var(--fs) - 1px); line-height: calc(var(--lh) - 4px); }
   .un .ext { position: relative; z-index: 1; min-width: 0; flex: 0 1 auto; }
-  .un .when { flex: none; }
   .into { display: flex; align-items: center; justify-content: flex-end; gap: 1ch; padding-right: 2ch; color: var(--faint); }
   .into .chev { margin-left: 0.4ch; }
   .hrow.cur .into { color: var(--ink); }
@@ -658,7 +657,7 @@
   .rule.end::after { display: none; }
   .rule.end > span { color: var(--faint); }
 
-  /* ── What the wire fills in a record: a repository, the posts, a request, the sources ───────────────────────────────────────── */
+  /* ── What the wire fills in a record: a repository, a request, the sources ───────────────────────────────────────────────────── */
 
   .langs { display: grid; row-gap: 4px; }
   .langbar { display: flex; gap: 2px; height: 6px; margin-top: 8px; max-width: 48ch; }
@@ -672,17 +671,8 @@
   .commit { display: grid; grid-template-columns: 7ch 6ch minmax(0, 1fr); column-gap: 2ch; margin: 0 -1ch; padding: 1px 1ch; border-radius: 4px; color: var(--dim); text-decoration: none; }
   @media (hover: hover) { .commit:hover { background: var(--hover); } }
   .commit .sha { color: var(--faint); }
-  .commit .cd, .posts .cd { color: var(--faint); white-space: nowrap; }
+  .commit .cd { color: var(--faint); white-space: nowrap; }
   .commit .cs { color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
-  .posts { border-top: 1px solid var(--line); }
-  .posts li { display: grid; grid-template-columns: 12ch minmax(0, 1fr); column-gap: 2ch; padding: 0.55em 0; border-bottom: 1px solid var(--line); }
-  .posts .cd { font: 400 var(--fs) / inherit var(--mono); }
-  .posts .ext { display: inline; }
-  .posts .ext > span:first-child { white-space: normal; }
-  .posts .psub { display: block; color: var(--dim); font-size: 0.88em; }
-  .page .sub { margin: 1.4em 0 0.6em; }
-  .page .prov { margin: 0.5em 0 0; }
-  .page .wait { margin-top: 0.5em; font: 400 var(--fs) / var(--lh) var(--mono); }
   .fetch-rec .outw { display: inline-block; }
   .out-asking .outw { color: var(--faint); }
   .req { color: var(--ink); overflow-wrap: anywhere; }
@@ -836,9 +826,9 @@
   .p-thesis { text-wrap: pretty; }
   .p-meta { font: 400 14px / 22px var(--mono); color: var(--faint); }
   .p-list li + li, .p-links li + li { margin-top: 6px; }
+  .p-list li { text-wrap: pretty; }
   .plain strong { font-weight: 500; color: var(--ink); }
   .p-dim { color: var(--dim); }
-  .p-date { color: var(--faint); white-space: nowrap; }
   .plain .ext { font: inherit; }
   .plain .ext > span:first-child { white-space: normal; }
   .plain-back { margin: 0 !important; font: 400 14px / 22px var(--mono); }
@@ -850,7 +840,7 @@
     .row:not(.head):not(.gap):not(.note), .row.item.repo { height: 44px; }
     .ln.ev, .commit { align-content: center; }
     .wx, button.tap { display: inline-flex; align-items: center; }
-    .posts .ext, .fa dd > .ext, .un .ext { padding-block: 13px; }
+    .fa dd > .ext, .un .ext { padding-block: 13px; }
     .row.item:has(.ds) { height: auto; min-height: 52px; padding-block: 4px; }
     .ln.go { align-content: center; }
     .tbtn .k, .lk .k, .acts .k, .btn .k, .send .k, .cv-acts .k, .wk-nav .k, .logf .f-k, .pane-act .k, .into .k, .inspbtn .k { display: none; }
@@ -858,8 +848,8 @@
     .for-touch { display: block; }
     .top .keysbtn, .pane-foot, .sep, .escbtn { display: none; }
     .pane-acts .pane-act:not(.wide) { opacity: 1; }
-    .p-links .ext, .p-posts .ext, .plain p > .ext:only-child { padding-block: 11px; }
-    .p-links li + li, .p-posts li + li { margin-top: 16px; }
+    .p-links .ext, .plain p > .ext:only-child { padding-block: 11px; }
+    .p-links li + li { margin-top: 16px; }
     .cmdbtn { display: inline-flex; min-width: 44px; justify-content: center; }
     .prompt { height: 48px; }
     .hbar, .hbar .filter { height: 44px; }
@@ -885,7 +875,6 @@
     .ln.ev .d:not(.d-first) { display: none; }
     .commit { grid-template-columns: 7ch minmax(0, 1fr); column-gap: 1.5ch; }
     .commit .cd { display: none; }
-    .posts li { grid-template-columns: 1fr; }
     .sr-row { grid-template-columns: minmax(0, 1fr) auto; }
     .sr-row > :nth-child(4) { grid-column: 1 / -1; grid-row: 3; text-align: left; }
     .sr-row.head > :nth-child(4) { display: none; }

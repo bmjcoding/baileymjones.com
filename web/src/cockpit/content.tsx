@@ -9,7 +9,6 @@ export const LINKS = [
   { key: "linkedin", label: "linkedin", href: "https://www.linkedin.com/in/baileymjones-com/", text: "linkedin.com/in/baileymjones-com" },
   { key: "x", label: "x", href: "https://x.com/bmjcoding", text: "x.com/bmjcoding" },
   { key: "instagram", label: "instagram", href: "https://www.instagram.com/baileyjfit/", text: "instagram.com/baileyjfit" },
-  { key: "substack", label: "substack", href: "https://stoictechnologist.substack.com", text: "stoictechnologist.substack.com" },
 ] as const;
 export const link = (k: (typeof LINKS)[number]["key"]) => LINKS.find((l) => l.key === k)!;
 export const SRA_SITE = { href: "https://srasyndicate.io", text: "srasyndicate.io" };
@@ -95,13 +94,13 @@ export const ITEMS: Item[] = [
     ],
   },
   {
-    id: "writing", group: "writing", name: "Stoic Technologist", part: "writes", state: "LinkedIn and Substack",
-    line: "Engineering, leadership and discipline, on LinkedIn and Substack.",
+    id: "writing", group: "writing", name: "Stoic Technologist", part: "writes", state: "LinkedIn and X",
+    line: "Engineering, leadership and discipline, on LinkedIn and X.",
     fields: [
       ["about", "AI operations."],
       ["", "Leadership without a title."],
       ["", "Discipline and deep work."],
-      ["read", link("substack")],
+      ["read", link("x")],
     ],
   },
   {
@@ -112,7 +111,6 @@ export const ITEMS: Item[] = [
       ["linkedin", link("linkedin")],
       ["x", link("x")],
       ["instagram", link("instagram")],
-      ["substack", link("substack")],
       ["based", PLACE],
     ],
   },

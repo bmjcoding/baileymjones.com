@@ -14,7 +14,6 @@ export const HOSTS: Host[] = [
   { key: "linkedin", authority: "www.linkedin.com:443", href: "https://www.linkedin.com/in/baileymjones-com/", text: "linkedin.com/in/baileymjones-com" },
   { key: "x", authority: "x.com:443", href: "https://x.com/bmjcoding", text: "x.com/bmjcoding" },
   { key: "instagram", authority: "www.instagram.com:443", href: "https://www.instagram.com/baileyjfit/", text: "instagram.com/baileyjfit" },
-  { key: "substack", authority: "stoictechnologist.substack.com:443", href: "https://stoictechnologist.substack.com", text: "stoictechnologist.substack.com" },
 ];
 export const hostOf = (key: string) => HOSTS.find((h) => h.key === key)!;
 /** The one keyed route. The address is kept in two parts and joined only when the mail link is followed, so it is never printed. */
@@ -35,7 +34,7 @@ export type Entry =
 /** The steps a run takes before the agent starts, in the product's own words for them. */
 export const BOOT: Entry[] = [
   { t: "step", state: "ok", text: "preflight" },
-  { t: "step", state: "ok", text: "proxy: 5 hosts, 1 route" },
+  { t: "step", state: "ok", text: "proxy: 4 hosts, 1 route" },
   { t: "step", state: "ok", text: "sandbox: uid 1000, empty" },
   { t: "step", state: "ok", text: "tripwire: canary_reached false" },
   { t: "step", state: "start", text: "agent visitor" },

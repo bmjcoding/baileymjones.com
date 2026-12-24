@@ -1,5 +1,5 @@
 // Live data: every request the cockpit makes goes through the read-only relay at /api. This module sends the request,
-// classifies the answer (accept, deny, error, unreachable) and parses the four response shapes the page uses. No React here.
+// classifies the answer (accept, deny, error, unreachable) and parses each response shape the page uses. No React here.
 // When a source is thin or down, nothing is guessed or padded.
 import { formatAge, formatDay, safeHref } from "@srasyndicate/basalt";
 
@@ -18,11 +18,10 @@ export interface SourceDef { key: string; path: string; host: string; label: str
 export const BASE: SourceDef[] = [
   { key: "repos", path: `github/users/${OWNER}/repos?sort=pushed`, host: "api.github.com", label: "github/repos", feeds: "Contents and the repository records" },
   { key: "events", path: `github/users/${OWNER}/events/public`, host: "api.github.com", label: "github/events", feeds: "Activity" },
-  { key: "feed", path: "substack/feed", host: "stoictechnologist.substack.com", label: "substack/feed", feeds: "Writing" },
   { key: "weather", path: "weather", host: "api.open-meteo.com", label: "weather", feeds: "The header line" },
 ];
 export function guessHost(path: string) {
-  return path.startsWith("github/") ? "api.github.com" : path.startsWith("substack/") ? "stoictechnologist.substack.com" : path === "weather" ? "api.open-meteo.com" : "";
+  return path.startsWith("github/") ? "api.github.com" : path === "weather" ? "api.open-meteo.com" : "";
 }
 export const commitsOf = (name: string): SourceDef => ({ key: `commits:${name}`, path: `github/repos/${OWNER}/${name}/commits?per_page=10`, host: "api.github.com", label: `${name}/commits`, feeds: `The ${name} record, and Activity` });
 export const langsOf = (name: string): SourceDef => ({ key: `langs:${name}`, path: `github/repos/${OWNER}/${name}/languages`, host: "api.github.com", label: `${name}/languages`, feeds: `The ${name} record` });
@@ -43,15 +42,14 @@ export interface Repo {
 }
 export type EvKind = "push" | "branch" | "tag" | "repository" | "fork" | "pr" | "comment" | "review" | "other";
 export interface Ev { id: string; at: number; kind: EvKind; verb: string; repo: string; own: boolean; ref?: string; sha?: string; num?: number; title?: string; href: string }
-export interface Post { title: string; sub: string; href: string; at: number }
 export interface Weather { temp: number; words: string; wind: number; day: boolean }
 export interface Commit { sha: string; at: number; author: string; own: boolean; subject: string; href: string }
 export type Langs = [string, number][];
 export interface Data {
-  repos: Repo[] | null; events: Ev[] | null; posts: Post[] | null; weather: Weather | null;
+  repos: Repo[] | null; events: Ev[] | null; weather: Weather | null;
   commits: Record<string, Commit[]>; langs: Record<string, Langs>;
 }
-export const EMPTY: Data = { repos: null, events: null, posts: null, weather: null, commits: {}, langs: {} };
+export const EMPTY: Data = { repos: null, events: null, weather: null, commits: {}, langs: {} };
 
 // ── Asking ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -142,14 +140,6 @@ export function readEvents(text: string): Ev[] {
   return out.sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
 }
 
-export function readFeed(text: string): Post[] {
-  const doc = new DOMParser().parseFromString(text, "text/xml");
-  if (doc.querySelector("parsererror")) throw new Error("not a feed");
-  const t = (el: Element, name: string) => (el.getElementsByTagName(name)[0]?.textContent || "").trim();
-  return [...doc.getElementsByTagName("item")].map((it) => ({ title: t(it, "title"), sub: t(it, "description"), href: t(it, "link"), at: Date.parse(t(it, "pubDate")) }))
-    .filter((p) => p.title && /^https:\/\//.test(p.href) && Number.isFinite(p.at)).sort((x, y) => y.at - x.at);
-}
-
 /** WMO weather codes, as Open-Meteo gives them, in plain words. */
 function weatherWords(code: number) {
   if (code === 0) return "clear";
@@ -223,7 +213,6 @@ export { plural };
 export function digest(key: string, d: unknown, type: string, bytes: number | null): string {
   if (key === "repos") { const r = d as Repo[]; return r.length ? `${plural(r.length, "public repository", "public repositories")}. The newest push is ${r[0].name}, ${day(r[0].pushed)}.` : "No public repositories."; }
   if (key === "events") { const e = d as Ev[]; return e.length ? `${plural(e.length, "public event")}, ${day(e[0].at)} to ${day(e[e.length - 1].at)}. GitHub keeps about thirty days.` : "No public events in the thirty days GitHub keeps."; }
-  if (key === "feed") { const p = d as Post[]; return p.length ? `${plural(p.length, "post")}. The newest is from ${day(p[0].at)}.` : "The feed holds no posts."; }
   if (key === "weather") { const w = d as Weather; return `${w.temp}°F${w.words ? `, ${w.words}` : ""}, wind ${w.wind} mph.`; }
   if (key.startsWith("commits:")) { const c = d as Commit[]; return c.length ? `The last ${plural(c.length, "commit")} on the default branch. The newest is ${c[0].sha.slice(0, 7)}, ${day(c[0].at)}.` : "No commits."; }
   if (key.startsWith("langs:")) { const l = d as Langs; return l.length ? `${plural(l.length, "language")}, by bytes of code. Mostly ${l[0][0]}.` : "No code GitHub can name a language for."; }

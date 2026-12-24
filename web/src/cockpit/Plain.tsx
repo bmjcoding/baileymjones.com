@@ -25,7 +25,7 @@ export function Plain({ now, data, src, pub, onBack, onMail }: { now: number; da
         <li><strong>Building</strong> Blacksand: the secure ground AI agents run on.</li>
         <li><strong>Running</strong> SRA Syndicate, his company. Built to Adapt. Engineered to Endure.</li>
         <li><strong>Designing</strong> N1, which reads what your devices record and explains the numbers in plain words.</li>
-        <li><strong>Writing</strong> Stoic Technologist: engineering, leadership and discipline, on LinkedIn and Substack.</li>
+        <li><strong>Writing</strong> Stoic Technologist: engineering, leadership and discipline, on LinkedIn and X.</li>
       </ul>
 
       {pub.show.repos && <h2>Lately</h2>}
@@ -53,18 +53,8 @@ export function Plain({ now, data, src, pub, onBack, onMail }: { now: number; da
       ))}
 
       <h2>Writing</h2>
-      <p><strong>{writing.name}</strong>, on LinkedIn and Substack. AI operations; leadership without a title; discipline and deep work.</p>
-      <p><Ext href={link("substack").href} text={link("substack").text} /></p>
-      {data.posts && data.posts.length > 0 && (
-        <>
-          <h3>Latest essays</h3>
-          <ul className="p-list p-posts">
-            {data.posts.map((p) => <li key={p.href}><Ext href={p.href} text={p.title} /> <span className="p-date">{day(p.at, now)}</span></li>)}
-          </ul>
-          <p className="p-meta">From Substack, <span className="tnum">{stamp(new Date(src.feed?.at ?? now))}</span>.</p>
-        </>
-      )}
-      {!data.posts && down("feed") && <p className="p-dim">The list of posts is unreachable right now.</p>}
+      <p><strong>{writing.name}</strong>, on LinkedIn and X. AI operations; leadership without a title; discipline and deep work.</p>
+      <p><Ext href={link("x").href} text={link("x").text} /></p>
 
       <h2>Contact</h2>
       <p><button type="button" className="lk" onClick={onMail}>Write to Bailey</button></p>

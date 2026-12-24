@@ -199,7 +199,7 @@ export function Now() {
       <li><span className="k">building</span><span className="v"><Cmd run="work blacksand">Blacksand</Cmd></span><span className="d">The secure ground AI agents run on. In alpha.</span></li>
       <li><span className="k">running</span><span className="v"><Cmd run="work sra-syndicate">SRA Syndicate</Cmd></span><span className="d">His company. Built to Adapt. Engineered to Endure.</span></li>
       <li><span className="k">designing</span><span className="v"><Cmd run="work n1">N1</Cmd></span><span className="d">Reads what your devices record and explains the numbers in plain words.</span></li>
-      <li><span className="k">writing</span><span className="v"><Cmd run="writing">Stoic Technologist</Cmd></span><span className="d">Engineering, leadership and discipline, on LinkedIn and Substack.</span></li>
+      <li><span className="k">writing</span><span className="v"><Cmd run="writing">Stoic Technologist</Cmd></span><span className="d">Engineering, leadership and discipline, on LinkedIn and X.</span></li>
       <li><span className="k">based</span><span className="v">Dallas–Fort Worth, Texas</span><span className="d"><DallasTime /></span></li>
     </ul>
   );
@@ -240,7 +240,7 @@ export function Writing() {
   return (
     <div className="sheet">
       <p className="title">Stoic Technologist</p>
-      <p className="lede">Short posts on LinkedIn, longer essays on Substack.</p>
+      <p className="lede">Short posts on LinkedIn, long articles on X.</p>
       <ul className="table table-2">
         <li>
           <span className="k">about</span>
@@ -250,7 +250,7 @@ export function Writing() {
             <span className="line">Discipline and deep work</span>
           </span>
         </li>
-        <li><span className="k">read</span><span className="d d-ink"><Out to="substack" /></span></li>
+        <li><span className="k">read</span><span className="d d-ink"><Out to="x" /></span></li>
       </ul>
     </div>
   );
@@ -266,7 +266,6 @@ export function Contact() {
         <li><span className="k">linkedin</span><span className="d d-ink"><Out to="linkedin" /></span></li>
         <li><span className="k">x</span><span className="d d-ink"><Out to="x" /></span></li>
         <li><span className="k">instagram</span><span className="d d-ink"><Out to="instagram" /></span></li>
-        <li><span className="k">substack</span><span className="d d-ink"><Out to="substack" /></span></li>
         <li><span className="k">based</span><span className="d d-ink">Dallas–Fort Worth, Texas</span></li>
       </ul>
     </div>
@@ -281,7 +280,7 @@ export function AllowList() {
         {HOSTS.map((h) => <li key={h.key}><span className="k k-host">{h.authority}</span><span className="d d-ink"><Out to={h.key} /></span></li>)}
         <li><span className="k k-host">mail</span><span className="d d-ink"><MailLink>Write to Bailey</MailLink></span></li>
       </ul>
-      <p className="note">Five hosts, named exactly, and one route for mail whose key the proxy holds. Anything else is refused, <span className="nowrap">403 not-allowlisted</span>, and written down.</p>
+      <p className="note">Four hosts, named exactly, and one route for mail whose key the proxy holds. Anything else is refused, <span className="nowrap">403 not-allowlisted</span>, and written down.</p>
     </div>
   );
 }

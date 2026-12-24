@@ -6,14 +6,14 @@ Source for the personal site of Bailey M. Jones, a software engineer who builds 
 
 The front page is a sandbox, and the visitor is the agent in it. Reading is counted. Following a link to a listed host is an allowed egress. Asking for any other host is refused with a 403 and logged. When the run ends, the sandbox is torn down and a four-line record of the visit is left to copy. The run lives only in the tab's memory, with no cookies or storage, and the front page makes no network requests.
 
-The cockpit (`cockpit`, or `#/`) is the same site as a keyboard-driven terminal application. It runs inside the same run. It adds live panes: public GitHub activity and repositories, Substack posts, and local weather. There is also a plain page (`#plain`) for anyone who would rather just read.
+The cockpit (`cockpit`, or `#/`) is the same site as a keyboard-driven terminal application. It runs inside the same run. It adds live panes: public GitHub activity and repositories, and local weather. There is also a plain page (`#plain`) for anyone who would rather just read.
 
 ## The read-only relay
 
 The cockpit fetches its live data through one same-origin relay, `/api/*`, so the browser never calls those services directly. The relay:
 
 - holds no credentials and makes only unauthenticated `GET` requests;
-- forwards only an allowlist: the account's public GitHub API paths (`users/<account>…`, `repos/<account>/<repo>…`), the Substack RSS feed, and one fixed Open-Meteo forecast URL;
+- forwards only an allowlist: the account's public GitHub API paths (`users/<account>…`, `repos/<account>/<repo>…`) and one fixed Open-Meteo forecast URL;
 - requires paths and query strings to match narrow character classes and rejects `..`, so GitHub requests stay on `api.github.com` under that account;
 - answers anything else with `403 {"event":"deny","reason":"not-allowlisted"}` without fetching it.
 

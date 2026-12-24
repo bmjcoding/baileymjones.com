@@ -6,7 +6,6 @@ const REPO = /^\/api\/github\/repos\/bmjcoding\/((?!\.{1,2}\/)[\w.-]{1,100})\/(c
 const FIXED = new Map([
   ["/api/github/users/bmjcoding/repos?sort=pushed", `${GITHUB}/users/bmjcoding/repos?sort=pushed`],
   ["/api/github/users/bmjcoding/events/public", `${GITHUB}/users/bmjcoding/events/public`],
-  ["/api/substack/feed", "https://stoictechnologist.substack.com/feed"],
   ["/api/weather", "https://api.open-meteo.com/v1/forecast?latitude=32.78&longitude=-96.8&current=temperature_2m,weather_code,wind_speed_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago"],
 ]);
 export const MAX_BYTES = 1024 * 1024;
@@ -22,7 +21,7 @@ export function targetFor(method: string, pathAndQuery: string): string | null {
 export async function relay(target: string, get: typeof fetch = fetch): Promise<{ status: number; type: string; body: Uint8Array<ArrayBuffer> }> {
   const res = await get(target, {
     redirect: "manual",
-    headers: { "User-Agent": "baileymjones.com", Accept: "application/vnd.github+json, application/json, application/rss+xml, */*" },
+    headers: { "User-Agent": "baileymjones.com", Accept: "application/vnd.github+json, application/json, */*" },
     signal: AbortSignal.timeout(8000),
   });
   if (res.status === 0 || (res.status >= 300 && res.status < 400)) throw new Error("the source redirected");

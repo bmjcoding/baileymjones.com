@@ -5,7 +5,7 @@ import * as React from "react";
 
 import { clock, Ext, link, stamp } from "./content";
 import {
-  ago, type Commit, type Data, day, dayKey, daylight, type Ev, type Fetch, hm, hm12, type Langs, plural, type Post, type Repo,
+  ago, type Commit, type Data, day, dayKey, daylight, type Ev, type Fetch, hm, hm12, type Langs, plural, type Repo,
   size, type SourceDef, type Src,
 } from "./live";
 import type { Public } from "../public";
@@ -243,28 +243,6 @@ export function RepoRecord({ repo, data, src, now, pub, onLeave, onRetry, onSour
   );
 }
 
-/** The posts the feed really holds, newest first. */
-export function Posts({ posts, src, now, onLeave, onRetry, onSource }: { posts: Post[] | null; src: Src | undefined; now: number; onLeave: (to: string, href: string) => void; onRetry: () => void; onSource: () => void }) {
-  return (
-    <>
-      <h4 className="sub">Essays</h4>
-      {posts ? (
-        posts.length ? (
-          <ol className="posts print">
-            {posts.map((p) => (
-              <li key={p.href}>
-                <time className="cd" dateTime={new Date(p.at).toISOString()}>{day(p.at, now, true)}</time>
-                <span><Ext href={p.href} text={p.title} onLeave={onLeave} />{p.sub && <span className="psub">{p.sub}</span>}</span>
-              </li>
-            ))}
-          </ol>
-        ) : <p className="wait">Nothing public yet.</p>
-      ) : <Wait s={src} what="The Substack feed" onRetry={onRetry}> <span>The essays are at <Ext href={link("substack").href} text={link("substack").text} onLeave={onLeave} />.</span></Wait>}
-      <p className="prov"><Tap s={src} has={!!posts} name="substack/feed" onOpen={src?.n ? onSource : undefined} /></p>
-    </>
-  );
-}
-
 const OUT: Record<Fetch["outcome"], string> = { asking: "asking", accept: "accept", deny: "deny", error: "error", unreachable: "no answer" };
 
 /** One request in the session log: the verb, what was asked for, and how it went. It rewrites itself when the answer lands. */
@@ -313,7 +291,7 @@ export function FetchRecord({ f, onAgain, onSources }: { f: Fetch; onAgain: () =
 
 /** The state of every source in one word, for the status line: how many answered, when, and whether any is failing. */
 export function health(defs: SourceDef[], src: Record<string, Src>, data: Data) {
-  const has: Record<string, boolean> = { repos: !!data.repos, events: !!data.events, feed: !!data.posts, weather: !!data.weather };
+  const has: Record<string, boolean> = { repos: !!data.repos, events: !!data.events, weather: !!data.weather };
   const st = defs.map((d) => tapState(src[d.key], has[d.key]));
   const ok = st.filter((x) => x === "ok").length, stale = st.filter((x) => x === "stale").length, down = st.filter((x) => x === "down").length;
   const at = Math.max(0, ...defs.map((d) => src[d.key]?.at ?? 0));
@@ -326,7 +304,7 @@ export function SourcesShort({ defs, src, data, fetches, nextAt, onOpen, onRefre
   defs: SourceDef[]; src: Record<string, Src>; data: Data; fetches: Fetch[]; nextAt: number | null;
   onOpen: (n: number) => void; onRefresh: () => void; onRefuse: () => void; onAll: () => void;
 }) {
-  const has: Record<string, boolean> = { repos: !!data.repos, events: !!data.events, feed: !!data.posts, weather: !!data.weather };
+  const has: Record<string, boolean> = { repos: !!data.repos, events: !!data.events, weather: !!data.weather };
   const ok = fetches.filter((f) => f.outcome === "accept").length, no = fetches.filter((f) => f.outcome === "deny").length;
   const lost = fetches.filter((f) => f.outcome === "error" || f.outcome === "unreachable").length;
   const say = (st: string) => (st === "ok" ? "answered" : st === "stale" ? "stale" : st === "down" ? "unreachable" : st === "asking" ? "asking" : "not asked yet");
@@ -363,7 +341,7 @@ export function SourcesRecord({ defs, src, data, fetches, nextAt, onOpen, onRefr
   defs: SourceDef[]; src: Record<string, Src>; data: Data; fetches: Fetch[]; nextAt: number | null;
   onOpen: (n: number) => void; onRefresh: () => void; onRefuse: () => void;
 }) {
-  const has: Record<string, boolean> = { repos: !!data.repos, events: !!data.events, feed: !!data.posts, weather: !!data.weather };
+  const has: Record<string, boolean> = { repos: !!data.repos, events: !!data.events, weather: !!data.weather };
   const per = fetches.filter((f) => /^(commits|langs):/.test(f.key));
   const ok = fetches.filter((f) => f.outcome === "accept").length, no = fetches.filter((f) => f.outcome === "deny").length;
   const lost = fetches.filter((f) => f.outcome === "error" || f.outcome === "unreachable").length;

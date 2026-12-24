@@ -14,7 +14,6 @@ export const PUBLIC: Public = {
     repos: true,           // public repositories, and the record each one opens
     commitMessages: true,  // the first line of a commit message
     othersRepos: true,     // activity in other people's repositories
-    posts: true,           // Substack posts: title, subtitle and date
   },
   hide: [],                // repository names to leave out everywhere, e.g. ["some-repo"]
 };
