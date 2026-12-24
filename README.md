@@ -12,9 +12,8 @@ The cockpit (`cockpit`, or `#/`) is the same site as a keyboard-driven terminal 
 
 The cockpit fetches its live data through one same-origin relay, `/api/*`, so the browser never calls those services directly. The relay:
 
-- holds no credentials and makes only unauthenticated `GET` requests;
-- forwards only an allowlist: the account's public GitHub API paths (`users/<account>…`, `repos/<account>/<repo>…`) and one fixed Open-Meteo forecast URL;
-- requires paths and query strings to match narrow character classes and rejects `..`, so GitHub requests stay on `api.github.com` under that account;
+- answers only the exact requests the cockpit makes: the account's public repositories and activity, one repository's latest commits or languages, and the weather in Dallas. Another method, path or query is refused;
+- holds no credentials, follows no redirects, and passes on at most 1 MB;
 - answers anything else with `403 {"event":"deny","reason":"not-allowlisted"}` without fetching it.
 
 Every relay request shows up in the cockpit's session log and opens its own record. A refusal counts in the visit's record like any other denied egress. The `PUBLIC` switches in `web/src/App.tsx` control what the page shows; `web/src/public.ts` documents them. Note that they hide data on the page but don't change what the relay will answer.
