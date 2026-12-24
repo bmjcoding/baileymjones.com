@@ -1,0 +1,4 @@
+{
+  "include": ["src/cockpit/inst/Specimen.tsx", "src/kit/react.tsx"],
+  "css": true
+}

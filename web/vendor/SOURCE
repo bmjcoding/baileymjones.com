@@ -1,0 +1,5 @@
+basalt 0.1.0 73d1be88
+version 0.1.0
+license MIT
+commit 73d1be88976901a5d6c0e2c8e6258d3f2ee7f180 (Basalt main, MIT release)
+build git archive 73d1be88; npm ci --ignore-scripts; npm run build -w packages/tokens && npm run build -w packages/react; npm pack each workspace
